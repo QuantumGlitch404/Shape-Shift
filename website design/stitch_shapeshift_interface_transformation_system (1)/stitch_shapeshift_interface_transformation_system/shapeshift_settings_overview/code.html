@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings Overview - Shapeshift</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "outline-variant": "#3b4b3d",
+                      "on-tertiary-fixed-variant": "#584400",
+                      "surface-tint": "#00e476",
+                      "inverse-primary": "#006d35",
+                      "tertiary-fixed-dim": "#e5c364",
+                      "surface-container-highest": "#353535",
+                      "on-primary": "#003919",
+                      "tertiary-fixed": "#ffe08d",
+                      "background": "#131313",
+                      "surface-container-low": "#1c1b1b",
+                      "on-surface": "#e5e2e1",
+                      "on-primary-fixed": "#00210c",
+                      "on-error": "#690005",
+                      "on-secondary-fixed-variant": "#474646",
+                      "inverse-surface": "#e5e2e1",
+                      "surface-bright": "#393939",
+                      "tertiary": "#fffaf7",
+                      "surface-container-high": "#2a2a2a",
+                      "primary-container": "#00ff85",
+                      "surface-variant": "#353535",
+                      "surface": "#131313",
+                      "tertiary-container": "#ffdb79",
+                      "on-tertiary-fixed": "#241a00",
+                      "error": "#ffb4ab",
+                      "surface-dim": "#131313",
+                      "primary": "#f0ffee",
+                      "on-primary-container": "#007137",
+                      "on-error-container": "#ffdad6",
+                      "on-secondary-container": "#bab8b7",
+                      "on-background": "#e5e2e1",
+                      "error-container": "#93000a",
+                      "surface-container-lowest": "#0e0e0e",
+                      "inverse-on-surface": "#313030",
+                      "on-secondary-fixed": "#1c1b1b",
+                      "surface-container": "#20201f",
+                      "on-primary-fixed-variant": "#005227",
+                      "secondary-fixed": "#e5e2e1",
+                      "secondary-container": "#4a4949",
+                      "primary-fixed": "#61ff97",
+                      "primary-fixed-dim": "#00e476",
+                      "on-secondary": "#313030",
+                      "secondary-fixed-dim": "#c9c6c5",
+                      "secondary": "#c9c6c5",
+                      "on-tertiary-container": "#795f01",
+                      "on-tertiary": "#3d2f00",
+                      "outline": "#849584",
+                      "on-surface-variant": "#b9cbb9"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "unit": "8px",
+                      "xs": "4px",
+                      "gutter": "16px",
+                      "xl": "32px",
+                      "md": "16px",
+                      "margin": "16px",
+                      "lg": "24px",
+                      "sm": "8px"
+              },
+              "fontFamily": {
+                      "label-caps": [
+                              "JetBrains Mono"
+                      ],
+                      "headline-md": [
+                              "Space Grotesk"
+                      ],
+                      "headline-lg": [
+                              "Space Grotesk"
+                      ],
+                      "code-md": [
+                              "JetBrains Mono"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "1",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "code-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface antialiased flex">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full w-[240px] z-40 bg-surface-container-lowest dark:bg-surface-container-lowest border-r border-outline-variant dark:border-outline-variant flex flex-col py-lg font-label-caps text-label-caps text-on-surface-variant transition-all duration-150 ease-in-out hidden md:flex">
+<div class="px-margin mb-xl">
+<h1 class="font-headline-md text-headline-md text-primary">Shapeshift</h1>
+</div>
+<div class="flex flex-col flex-grow">
+<a class="flex items-center gap-sm text-on-surface-variant dark:text-on-surface-variant pl-margin py-3 hover:bg-surface-container dark:hover:bg-surface-container transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-sm text-on-surface-variant dark:text-on-surface-variant pl-margin py-3 hover:bg-surface-container dark:hover:bg-surface-container transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+                Assets
+            </a>
+<a class="flex items-center gap-sm text-on-surface-variant dark:text-on-surface-variant pl-margin py-3 hover:bg-surface-container dark:hover:bg-surface-container transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+                Transactions
+            </a>
+<a class="flex items-center gap-sm text-on-surface-variant dark:text-on-surface-variant pl-margin py-3 hover:bg-surface-container dark:hover:bg-surface-container transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">swap_horiz</span>
+                Exchange
+            </a>
+<a class="flex items-center gap-sm text-on-surface-variant dark:text-on-surface-variant pl-margin py-3 hover:bg-surface-container dark:hover:bg-surface-container transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">shield</span>
+                Security
+            </a>
+<a class="flex items-center gap-sm bg-transparent text-primary-container dark:text-primary-container border-l-2 border-primary-container pl-4 py-3 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+</div>
+<div class="mt-auto flex flex-col border-t border-outline-variant dark:border-outline-variant pt-lg px-margin">
+<a class="flex items-center gap-sm text-on-surface-variant dark:text-on-surface-variant py-3 hover:bg-surface-container dark:hover:bg-surface-container transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined">description</span>
+                Docs
+            </a>
+<a class="flex items-center gap-sm text-on-surface-variant dark:text-on-surface-variant py-3 hover:bg-surface-container dark:hover:bg-surface-container transition-all duration-150 ease-in-out mb-margin" href="#">
+<span class="material-symbols-outlined">help</span>
+                Support
+            </a>
+<div class="flex items-center gap-margin py-3">
+<img class="w-8 h-8 rounded-full border border-outline-variant object-cover" data-alt="A futuristic, high-contrast digital avatar featuring a cyberpunk aesthetic with neon green accents on a pure black background. The avatar depicts a stylized, geometric rendering of a power user or developer, emphasizing technical precision and anonymity. Soft glowing elements provide subtle depth." src="https://lh3.googleusercontent.com/aida-public/AB6AXuATEz-iGRJ7yhRd_ClzCRZxpm2wsiBj7pUfEorGSfeg90KgEM9se1lP1xuH3DfEOLAjoy_pBMkfr_YORGegOLg1yJZB6KZhINXmDKKn3CK_FXSXs_xmSzhuX97QyUHWxrDIUqRj5ptDlKAaVB1LEhGQYAWlF3iUxS2zIfCcX1-Iidpf_IluMd_os8a-4awM500jL5jSyiCUmyZQQDYQdLGRFFkfCljuGHqjkaeMfslrSkymu1eEPNTuQQKyRu_G4YdzAGVWtYUsu_Rl"/>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface">Shapeshift</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">Power User</span>
+</div>
+</div>
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-on-surface font-label-caps text-label-caps py-2 rounded border border-outline-variant mt-margin transition-colors duration-200">
+                Upgrade Pro
+            </button>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-grow md:ml-[240px] flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="fixed top-0 right-0 left-0 md:left-[240px] h-16 z-30 bg-background dark:bg-background border-b border-outline-variant dark:border-outline-variant flex justify-between items-center px-lg">
+<div class="flex items-center gap-margin">
+<button class="md:hidden text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high rounded-full p-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h2 class="font-headline-md text-headline-md text-primary dark:text-primary">Settings</h2>
+</div>
+<div class="flex items-center gap-sm">
+<button class="text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high rounded-full p-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high rounded-full p-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">search</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high rounded-full p-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Canvas -->
+<div class="pt-[88px] px-margin md:px-xl pb-xl max-w-5xl mx-auto w-full">
+<!-- Sub-nav Tabs -->
+<div class="flex gap-lg border-b border-outline-variant mb-xl overflow-x-auto no-scrollbar">
+<button class="font-label-caps text-label-caps text-primary-container border-b-2 border-primary-container pb-2 px-sm whitespace-nowrap">
+                    General
+                </button>
+<button class="font-label-caps text-label-caps text-on-surface-variant hover:text-on-surface border-b-2 border-transparent hover:border-surface-variant pb-2 px-sm transition-colors whitespace-nowrap">
+                    Profile
+                </button>
+<button class="font-label-caps text-label-caps text-on-surface-variant hover:text-on-surface border-b-2 border-transparent hover:border-surface-variant pb-2 px-sm transition-colors whitespace-nowrap">
+                    Devices
+                </button>
+<button class="font-label-caps text-label-caps text-on-surface-variant hover:text-on-surface border-b-2 border-transparent hover:border-surface-variant pb-2 px-sm transition-colors whitespace-nowrap">
+                    Notifications
+                </button>
+</div>
+<!-- Settings Content -->
+<div class="flex flex-col gap-xl">
+<!-- Theme -->
+<section class="flex flex-col md:flex-row md:items-center justify-between gap-margin p-lg bg-[#0A0A0A] border border-[#1A1A1A] rounded-lg">
+<div class="flex flex-col gap-xs">
+<h3 class="font-body-md text-body-md font-medium text-on-surface">Theme</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Interface color palette.</p>
+</div>
+<div class="flex items-center bg-surface-container-lowest border border-outline-variant px-margin py-2 rounded opacity-50 cursor-not-allowed">
+<span class="material-symbols-outlined text-on-surface-variant mr-sm text-[18px]">lock</span>
+<span class="font-code-md text-code-md text-on-surface-variant">Dark (AMOLED)</span>
+</div>
+</section>
+<!-- Density -->
+<section class="flex flex-col md:flex-row md:items-center justify-between gap-margin p-lg bg-[#0A0A0A] border border-[#1A1A1A] rounded-lg">
+<div class="flex flex-col gap-xs">
+<h3 class="font-body-md text-body-md font-medium text-on-surface">Default highlight density</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Adjust visual data density.</p>
+</div>
+<div class="flex bg-surface-container-lowest border border-[#333333] rounded overflow-hidden">
+<button class="px-margin py-2 font-label-caps text-label-caps text-on-surface-variant hover:bg-surface-container transition-colors">Minimal</button>
+<button class="px-margin py-2 font-label-caps text-label-caps text-[#000000] bg-primary-container border-x border-[#333333]">Balanced</button>
+<button class="px-margin py-2 font-label-caps text-label-caps text-on-surface-variant hover:bg-surface-container transition-colors">Maximum</button>
+</div>
+</section>
+<!-- Email Notifications -->
+<section class="flex flex-col md:flex-row md:items-center justify-between gap-margin p-lg bg-[#0A0A0A] border border-[#1A1A1A] rounded-lg">
+<div class="flex flex-col gap-xs">
+<h3 class="font-body-md text-body-md font-medium text-on-surface">Email notifications</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Receive daily digest and alerts.</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-[32px] h-[16px] bg-[#1A1A1A] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FFFFFF] after:border-gray-300 after:border after:rounded-full after:h-[12px] after:w-[12px] after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</section>
+<!-- Danger Zone -->
+<section class="flex flex-col gap-margin p-lg bg-[#0A0A0A] border border-[#333333] border-l-2 border-l-error rounded-lg mt-xl">
+<h3 class="font-label-caps text-label-caps text-error mb-sm">Danger zone</h3>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-margin border-t border-[#1A1A1A] pt-margin">
+<div class="flex flex-col gap-xs">
+<h4 class="font-body-md text-body-md font-medium text-on-surface">Delete account</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Permanently delete your account and all associated data. This action is not reversible.</p>
+</div>
+<button class="px-margin py-2 font-label-caps text-label-caps text-[#FFFFFF] bg-transparent border border-error hover:bg-error/10 transition-colors whitespace-nowrap self-start md:self-center">
+                            Delete Account
+                        </button>
+</div>
+</section>
+</div>
+</div>
+</main>
+</body></html>

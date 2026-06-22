@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Shapeshift - New Transformation</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "outline-variant": "#3b4b3d",
+                        "on-tertiary-fixed-variant": "#584400",
+                        "surface-tint": "#00e476",
+                        "inverse-primary": "#006d35",
+                        "tertiary-fixed-dim": "#e5c364",
+                        "surface-container-highest": "#353535",
+                        "on-primary": "#003919",
+                        "tertiary-fixed": "#ffe08d",
+                        "background": "#131313",
+                        "surface-container-low": "#1c1b1b",
+                        "on-surface": "#e5e2e1",
+                        "on-primary-fixed": "#00210c",
+                        "on-error": "#690005",
+                        "on-secondary-fixed-variant": "#474646",
+                        "inverse-surface": "#e5e2e1",
+                        "surface-bright": "#393939",
+                        "tertiary": "#fffaf7",
+                        "surface-container-high": "#2a2a2a",
+                        "primary-container": "#00ff85",
+                        "surface-variant": "#353535",
+                        "surface": "#131313",
+                        "tertiary-container": "#ffdb79",
+                        "on-tertiary-fixed": "#241a00",
+                        "error": "#ffb4ab",
+                        "surface-dim": "#131313",
+                        "primary": "#f0ffee",
+                        "on-primary-container": "#007137",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-container": "#bab8b7",
+                        "on-background": "#e5e2e1",
+                        "error-container": "#93000a",
+                        "surface-container-lowest": "#0e0e0e",
+                        "inverse-on-surface": "#313030",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "surface-container": "#20201f",
+                        "on-primary-fixed-variant": "#005227",
+                        "secondary-fixed": "#e5e2e1",
+                        "secondary-container": "#4a4949",
+                        "primary-fixed": "#61ff97",
+                        "primary-fixed-dim": "#00e476",
+                        "on-secondary": "#313030",
+                        "secondary-fixed-dim": "#c9c6c5",
+                        "secondary": "#c9c6c5",
+                        "on-tertiary-container": "#795f01",
+                        "on-tertiary": "#3d2f00",
+                        "outline": "#849584",
+                        "on-surface-variant": "#b9cbb9"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    spacing: {
+                        "unit": "8px",
+                        "xs": "4px",
+                        "gutter": "16px",
+                        "xl": "32px",
+                        "md": "16px",
+                        "margin": "16px",
+                        "lg": "24px",
+                        "sm": "8px"
+                    },
+                    fontFamily: {
+                        "label-caps": ["JetBrains Mono"],
+                        "headline-md": ["Space Grotesk"],
+                        "headline-lg": ["Space Grotesk"],
+                        "code-md": ["JetBrains Mono"],
+                        "body-sm": ["Inter"],
+                        "body-md": ["Inter"]
+                    },
+                    fontSize: {
+                        "label-caps": ["12px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "code-md": ["14px", { "lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .pulse-border {
+            animation: pulse-border-anim 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-border-anim {
+            0%, 100% { border-color: transparent; }
+            50% { border-color: #00ff85; }
+        }
+        
+        .pulse-text {
+            animation: pulse-text-anim 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-text-anim {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md text-body-md antialiased overflow-hidden min-h-screen">
+<!-- Shared Component: SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-[240px] z-40 bg-surface-container-lowest border-r border-surface-variant flex flex-col py-lg transition-all duration-150 ease-in-out hidden md:flex">
+<!-- Brand Header -->
+<div class="px-margin mb-xl">
+<h1 class="font-headline-md text-headline-md text-primary-container tracking-tight">Shapeshift</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-xs">Power User</p>
+</div>
+<!-- Navigation Links -->
+<nav class="flex-1 flex flex-col gap-xs mt-md">
+<!-- Active Item: Dashboard (Fallback for Wizard context) -->
+<a class="flex items-center gap-sm bg-transparent text-primary-container border-l-2 border-primary-container pl-4 py-3 font-label-caps text-label-caps uppercase transition-colors hover:bg-surface-container" href="#">
+<span class="material-symbols-outlined text-[18px]">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-sm text-on-surface-variant pl-margin py-3 font-label-caps text-label-caps uppercase transition-colors hover:bg-surface-container hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+                Assets
+            </a>
+<a class="flex items-center gap-sm text-on-surface-variant pl-margin py-3 font-label-caps text-label-caps uppercase transition-colors hover:bg-surface-container hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+                Transactions
+            </a>
+<a class="flex items-center gap-sm text-on-surface-variant pl-margin py-3 font-label-caps text-label-caps uppercase transition-colors hover:bg-surface-container hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+                Exchange
+            </a>
+<a class="flex items-center gap-sm text-on-surface-variant pl-margin py-3 font-label-caps text-label-caps uppercase transition-colors hover:bg-surface-container hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[18px]">shield</span>
+                Security
+            </a>
+<a class="flex items-center gap-sm text-on-surface-variant pl-margin py-3 font-label-caps text-label-caps uppercase transition-colors hover:bg-surface-container hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+                Settings
+            </a>
+</nav>
+<!-- Footer Actions -->
+<div class="px-margin mt-auto flex flex-col gap-sm">
+<button class="w-full bg-primary-container text-background font-body-sm text-body-sm font-bold py-sm rounded-none border-none hover:opacity-90 transition-opacity">
+                Upgrade Pro
+            </button>
+<div class="flex flex-col gap-xs mt-sm">
+<a class="flex items-center gap-sm text-on-surface-variant py-2 font-label-caps text-label-caps uppercase transition-colors hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[16px]">description</span>
+                    Docs
+                </a>
+<a class="flex items-center gap-sm text-on-surface-variant py-2 font-label-caps text-label-caps uppercase transition-colors hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[16px]">help</span>
+                    Support
+                </a>
+</div>
+</div>
+</aside>
+<!-- Shared Component: TopAppBar -->
+<header class="fixed top-0 right-0 left-0 md:left-[240px] h-16 z-30 bg-background border-b border-surface-variant flex justify-between items-center px-lg">
+<div class="flex items-center gap-sm">
+<button class="md:hidden text-on-surface-variant hover:bg-surface-container-high rounded-full p-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">Overview</h2>
+</div>
+<div class="flex items-center gap-sm">
+<button class="text-on-surface-variant hover:bg-surface-container-high rounded-full p-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container-high rounded-full p-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">search</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container-high rounded-full p-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Main Canvas: Transformation Wizard Step 2 -->
+<main class="ml-0 md:ml-[240px] mt-16 p-xl h-[calc(100vh-64px)] flex flex-col items-center justify-center relative overflow-y-auto">
+<div class="w-full max-w-[600px] flex flex-col items-center text-center">
+<!-- 5-Segment Progress Indicator -->
+<div class="w-full flex items-center justify-between gap-sm mb-xl">
+<!-- Step 1: DONE -->
+<div class="flex-1 flex flex-col gap-xs">
+<div class="h-1 w-full bg-primary-container rounded-none"></div>
+<span class="font-label-caps text-label-caps text-primary-container text-left uppercase">URL</span>
+</div>
+<!-- Step 2: ACTIVE (Pulsing Outline) -->
+<div class="flex-1 flex flex-col gap-xs">
+<div class="h-1 w-full bg-transparent border-t-2 border-primary-container pulse-border rounded-none"></div>
+<span class="font-label-caps text-label-caps text-primary-container text-left uppercase pulse-text">SELECT</span>
+</div>
+<!-- Step 3: PENDING -->
+<div class="flex-1 flex flex-col gap-xs">
+<div class="h-1 w-full bg-surface-variant rounded-none"></div>
+<span class="font-label-caps text-label-caps text-surface-variant text-left uppercase">OPTIONS</span>
+</div>
+<!-- Step 4: PENDING -->
+<div class="flex-1 flex flex-col gap-xs">
+<div class="h-1 w-full bg-surface-variant rounded-none"></div>
+<span class="font-label-caps text-label-caps text-surface-variant text-left uppercase">REVIEW</span>
+</div>
+<!-- Step 5: PENDING -->
+<div class="flex-1 flex flex-col gap-xs">
+<div class="h-1 w-full bg-surface-variant rounded-none"></div>
+<span class="font-label-caps text-label-caps text-surface-variant text-left uppercase">DONE</span>
+</div>
+</div>
+<!-- Headline & Subtext -->
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-sm tracking-tight">Opening linear.app in a new tab...</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-xl max-w-[480px]">
+                Establishing connection and preparing to scan DOM geometry for structural tokens.
+            </p>
+<!-- Status Checklist Canvas -->
+<div class="w-full bg-background border border-surface-variant p-xl flex flex-col gap-md text-left mb-xl">
+<!-- Completed Step -->
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Opening target tab</span>
+</div>
+<!-- Current/Active Step -->
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary-container animate-pulse">radio_button_unchecked</span>
+<span class="font-body-md text-body-md text-primary-container">Scanning page structure</span>
+</div>
+<!-- Pending Step -->
+<div class="flex items-center gap-md opacity-50">
+<span class="material-symbols-outlined text-on-surface-variant">radio_button_unchecked</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Classifying components</span>
+</div>
+<!-- Pending Step -->
+<div class="flex items-center gap-md opacity-50">
+<span class="material-symbols-outlined text-on-surface-variant">radio_button_unchecked</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Ready for selection</span>
+</div>
+</div>
+<!-- Z-1 Status Panel (Terminal / Code styling) -->
+<div class="w-full bg-surface-container-low border border-surface-variant p-lg flex items-center justify-between mb-xl">
+<div class="flex items-center gap-sm">
+<div class="w-2 h-2 bg-primary-container rounded-full animate-ping"></div>
+<span class="font-code-md text-code-md text-primary-container">47 elements scanned...</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant animate-spin text-[18px]">sync</span>
+</div>
+<!-- Actions & Warnings -->
+<div class="w-full flex flex-col gap-lg items-center">
+<div class="flex items-start gap-sm text-left max-w-[480px]">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[18px] mt-[2px]">warning</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                        If this site blocks embedded previews, we'll fall back to extension-based scanning automatically. Do not close the new tab.
+                    </p>
+</div>
+<button class="bg-transparent border border-surface-variant text-on-surface font-body-md text-body-md font-medium px-xl py-sm hover:bg-surface-container transition-colors duration-200 uppercase tracking-wide">
+                    Cancel
+                </button>
+</div>
+</div>
+</main>
+</body></html>

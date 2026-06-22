@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Shapeshift - Connect Extension</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@600;700&amp;family=Inter:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "outline-variant": "#3b4b3d",
+                      "on-tertiary-fixed-variant": "#584400",
+                      "surface-tint": "#00e476",
+                      "inverse-primary": "#006d35",
+                      "tertiary-fixed-dim": "#e5c364",
+                      "surface-container-highest": "#353535",
+                      "on-primary": "#003919",
+                      "tertiary-fixed": "#ffe08d",
+                      "background": "#131313",
+                      "surface-container-low": "#1c1b1b",
+                      "on-surface": "#e5e2e1",
+                      "on-primary-fixed": "#00210c",
+                      "on-error": "#690005",
+                      "on-secondary-fixed-variant": "#474646",
+                      "inverse-surface": "#e5e2e1",
+                      "surface-bright": "#393939",
+                      "tertiary": "#fffaf7",
+                      "surface-container-high": "#2a2a2a",
+                      "primary-container": "#00ff85",
+                      "surface-variant": "#353535",
+                      "surface": "#131313",
+                      "tertiary-container": "#ffdb79",
+                      "on-tertiary-fixed": "#241a00",
+                      "error": "#ffb4ab",
+                      "surface-dim": "#131313",
+                      "primary": "#f0ffee",
+                      "on-primary-container": "#007137",
+                      "on-error-container": "#ffdad6",
+                      "on-secondary-container": "#bab8b7",
+                      "on-background": "#e5e2e1",
+                      "error-container": "#93000a",
+                      "surface-container-lowest": "#0e0e0e",
+                      "inverse-on-surface": "#313030",
+                      "on-secondary-fixed": "#1c1b1b",
+                      "surface-container": "#20201f",
+                      "on-primary-fixed-variant": "#005227",
+                      "secondary-fixed": "#e5e2e1",
+                      "secondary-container": "#4a4949",
+                      "primary-fixed": "#61ff97",
+                      "primary-fixed-dim": "#00e476",
+                      "on-secondary": "#313030",
+                      "secondary-fixed-dim": "#c9c6c5",
+                      "secondary": "#c9c6c5",
+                      "on-tertiary-container": "#795f01",
+                      "on-tertiary": "#3d2f00",
+                      "outline": "#849584",
+                      "on-surface-variant": "#b9cbb9"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "unit": "8px",
+                      "xs": "4px",
+                      "gutter": "16px",
+                      "xl": "32px",
+                      "md": "16px",
+                      "margin": "16px",
+                      "lg": "24px",
+                      "sm": "8px"
+              },
+              "fontFamily": {
+                      "label-caps": [
+                              "JetBrains Mono"
+                      ],
+                      "headline-md": [
+                              "Space Grotesk"
+                      ],
+                      "headline-lg": [
+                              "Space Grotesk"
+                      ],
+                      "code-md": [
+                              "JetBrains Mono"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "1",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "code-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body {
+            background-color: #131313; /* background */
+            color: #e5e2e1; /* on-background */
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Technical Minimalism Styles */
+        .panel-z1 {
+            background-color: #0A0A0A;
+            border: 1px solid #1A1A1A;
+            border-radius: 8px; /* Based on Cards style */
+        }
+
+        .btn-primary {
+            background-color: #00FF85;
+            color: #000000;
+            font-weight: bold;
+            border: none;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            border: 1px solid #333333;
+            color: #FFFFFF;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: border-color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            border-color: #00FF85;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #b9cbb9; /* on-surface-variant */
+            margin: 24px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #333333;
+        }
+
+        .divider:not(:empty)::before {
+            margin-right: 16px;
+        }
+
+        .divider:not(:empty)::after {
+            margin-left: 16px;
+        }
+        
+        /* Dashed emerald line animation */
+        @keyframes dash {
+          to {
+            stroke-dashoffset: -20;
+          }
+        }
+        .emerald-dash {
+            stroke: #00FF85;
+            stroke-width: 2;
+            stroke-dasharray: 4 4;
+            animation: dash 1s linear infinite;
+        }
+      </style>
+</head>
+<body class="bg-background text-on-background p-margin md:p-xl">
+<main class="w-full max-w-[420px] mx-auto flex flex-col items-center">
+<!-- Header Section -->
+<div class="flex flex-col items-center text-center mb-xl w-full">
+<!-- Icon -->
+<div class="mb-lg relative w-16 h-16 flex items-center justify-center">
+<svg fill="none" height="64" viewbox="0 0 64 64" width="64" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#0A0A0A" height="16" rx="2" stroke="#333333" stroke-width="2" width="16" x="8" y="8"></rect>
+<rect fill="#0A0A0A" height="16" rx="2" stroke="#333333" stroke-width="2" width="16" x="40" y="40"></rect>
+<path class="emerald-dash" d="M24 16 L48 40"></path>
+<!-- Extension puzzle piece abstract -->
+<path d="M44 12 h4 a2 2 0 0 1 2 2 v4" stroke="#849584" stroke-linecap="round" stroke-width="1.5"></path>
+<path d="M20 52 h-4 a2 2 0 0 1 -2 -2 v-4" stroke="#849584" stroke-linecap="round" stroke-width="1.5"></path>
+</svg>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary mb-sm">Connect your extension.</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Generate a unique code to securely link your local extension to your Shapeshift account.</p>
+</div>
+<!-- Token Panel -->
+<div class="panel-z1 w-full p-lg flex flex-col items-center mb-lg">
+<div class="bg-surface-container-low border border-[#333333] rounded px-md py-sm flex items-center justify-between w-full mb-md group hover:border-primary-container transition-colors">
+<span class="font-code-md text-code-md text-primary-container tracking-widest select-all" id="connection-code">SHFT-7K2M-9XQP-LR4N</span>
+<button class="text-on-surface-variant hover:text-primary-container p-sm focus:outline-none transition-colors" onclick="copyCode()" title="Copy code">
+<span class="material-symbols-outlined" style="font-variation-settings: 'wght' 300;">content_copy</span>
+</button>
+</div>
+<button class="btn-primary w-full font-label-caps text-label-caps py-sm">Copy Code</button>
+<div class="divider w-full font-label-caps text-label-caps text-on-surface-variant">OR</div>
+<button class="btn-secondary w-full font-label-caps text-label-caps flex items-center justify-center gap-sm py-sm">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+                Open in extension automatically
+            </button>
+</div>
+<!-- Instructions Guide -->
+<div class="w-full">
+<h2 class="font-label-caps text-label-caps text-on-surface-variant mb-md">How to connect</h2>
+<ol class="space-y-md">
+<li class="flex items-start gap-md">
+<div class="w-6 h-6 rounded-full border border-[#333333] flex items-center justify-center font-code-md text-code-md text-on-surface shrink-0 mt-xs">1</div>
+<div>
+<p class="font-body-md text-body-md text-on-surface">Click the Shapeshift icon in your browser toolbar.</p>
+</div>
+</li>
+<li class="flex items-start gap-md">
+<div class="w-6 h-6 rounded-full border border-[#333333] flex items-center justify-center font-code-md text-code-md text-on-surface shrink-0 mt-xs">2</div>
+<div>
+<p class="font-body-md text-body-md text-on-surface">Select <span class="font-code-md text-code-md text-primary-container">Connect Account</span> from the extension menu.</p>
+</div>
+</li>
+<li class="flex items-start gap-md">
+<div class="w-6 h-6 rounded-full border border-[#333333] flex items-center justify-center font-code-md text-code-md text-on-surface shrink-0 mt-xs">3</div>
+<div>
+<p class="font-body-md text-body-md text-on-surface">Paste the code above when prompted to complete linkage.</p>
+</div>
+</li>
+</ol>
+</div>
+</main>
+<script>
+        function copyCode() {
+            const code = document.getElementById('connection-code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = document.querySelector('.btn-primary');
+                const originalText = btn.innerText;
+                btn.innerText = 'Copied!';
+                btn.style.backgroundColor = '#61ff97'; // primary-fixed
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.backgroundColor = '#00FF85';
+                }, 2000);
+            });
+        }
+    </script>
+</body></html>
