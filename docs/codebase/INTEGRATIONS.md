@@ -8,7 +8,7 @@
 | PostgreSQL / Neon | Relational database | Stores tokens, scans, transformations, and rules | `DATABASE_URL`, `DIRECT_URL` | High | `apps/web/prisma/schema.prisma`, `apps/web/prisma.config.ts` |
 | Chrome extension APIs | Browser platform | Tabs, storage, messages, scripts, and page access | Browser extension permissions | High | `apps/extension/public/manifest.json` |
 | Anthropic | External HTTP API | Optional design suggestions | `ANTHROPIC_API_KEY` | Low; built-in fallback exists | `apps/web/src/lib/ai-generator.ts` |
-| Vercel | Hosting platform | Hosts the Next.js workspace | Project environment settings | High for production hosting | `apps/web/package.json`, deployment guide |
+| Vercel | Hosting platform | Routes public traffic to the `web` Next.js service | Project environment settings | High for production hosting | `vercel.json`, `apps/web/package.json`, deployment guide |
 
 ## Data stores
 

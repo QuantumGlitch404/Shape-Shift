@@ -25,10 +25,12 @@ The application uses `DATABASE_URL` for normal Prisma queries. Prisma's deployme
 ## 2. Import the GitHub project
 
 1. In Vercel, choose **Add New → Project** and import `QuantumGlitch404/Shape-Shift`.
-2. Set **Root Directory** to `apps/web`.
-3. Keep the framework preset set to **Next.js**.
-4. Leave the install command at its detected default. The repository has a pnpm workspace and a `pnpm-lock.yaml` at the root.
-5. Leave the output directory at the Next.js default.
+2. Keep the Vercel project root at the repository root. The root `vercel.json` configures one service named `web`, rooted at `apps/web`, and routes all public paths (`/(.*)`) to it.
+3. Keep the detected pnpm install command and default Next.js output settings. The service framework is declared in `vercel.json`.
+
+Do not set the Vercel project root to `apps/web`: that would exclude the root `vercel.json` and the workspace configuration. The Chrome extension is not an HTTP service and is not included as a Vercel service; build and distribute it separately.
+
+There are no Vercel service bindings. The website and its `/api/*` handlers are part of the same Next.js service. The extension sends API requests from the user's browser to the website origin, which is not a server-to-server Vercel service call. The `web` catch-all rewrite preserves paths so Next.js receives pages and `/api/*` routes as normal.
 
 The `apps/web` package defines this build sequence:
 
@@ -129,6 +131,7 @@ Use a stable custom domain for production. Vercel preview URLs change and should
 - Check that the production origin is in `externally_connectable.matches`.
 - Rebuild and reload the extension after changing the manifest.
 - Confirm the extension is connected with a current token and that the browser granted its site permissions.
+- Confirm the extension's saved backend origin is the deployed website origin.
 
 ### Suggestions return built-in options
 

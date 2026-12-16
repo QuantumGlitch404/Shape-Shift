@@ -19,7 +19,7 @@
 | Extension content script | Declared in `content_scripts` in the same manifest |
 | Shared types | Imported by the web and extension workspaces through the pnpm workspace package |
 
-The root `build`, `dev`, and `lint` scripts call Turborepo. The Vercel project instead uses `apps/web` as its root and runs the web workspace's build script.
+The root `build`, `dev`, and `lint` scripts call Turborepo. The repository-root `vercel.json` defines one Vercel service, `web`, rooted at `apps/web`; the Vercel project itself must retain the repository root so it can read the config and workspace files.
 
 ## Where to start
 
@@ -45,7 +45,7 @@ The root `build`, `dev`, and `lint` scripts call Turborepo. The Vercel project i
 | `apps/extension/public/` | Extension manifest and static files |
 | `docs/codebase/` | Stack, structure, architecture, integration, and testing notes |
 
-The Vercel deployment root is the `apps/web` workspace, not the repository root. Build commands should be run from the root with `pnpm --filter web ...` unless Vercel has already changed the working directory to `apps/web`.
+The Vercel service root is the `apps/web` workspace, while the Vercel project root is the repository root. Build commands should be run from the repository root with `pnpm --filter web ...` unless Vercel has already changed the working directory to the service root.
 
 ## Naming and organization
 

@@ -91,10 +91,10 @@ If you lose the connection token, create a new one in Settings and reconnect. Cr
 
 ## Deploy the website to Vercel
 
-The web app is the part of this repository that deploys to Vercel.
+The `vercel.json` at the repository root configures one Vercel service, `web`. The browser extension is not a web server; build and distribute it separately.
 
 1. Import `QuantumGlitch404/Shape-Shift` from GitHub.
-2. Set **Root Directory** to `apps/web`. Keep the detected Next.js framework and default build output.
+2. Keep the Vercel project root at the repository root. The config sets the service root to `apps/web`, selects Next.js, and routes all public paths to it. Do not set Vercel's project root to `apps/web`, or it will not read the root `vercel.json`.
 3. Create a PostgreSQL database in Neon. Use its pooled connection string for `DATABASE_URL` and its direct connection string for `DIRECT_URL`.
 4. Add the required Clerk and database variables in Vercel before the first build:
    - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`

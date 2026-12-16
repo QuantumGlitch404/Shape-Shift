@@ -85,7 +85,7 @@ Use `apps/web/.env.example` as a starting point. Do not commit real credentials.
 
 ## Deployment shape
 
-The Vercel project root is `apps/web`. Vercel uses the workspace build script and runs Prisma migrations before `next build`. Configure Preview variables to use a separate database branch from Production. The site domain also needs to be allowed in Clerk. For extension scans, the same origin must be listed in `externally_connectable.matches` and the extension must be rebuilt.
+The repository-root `vercel.json` defines a Vercel service named `web`, with `apps/web` as its service root and a catch-all public rewrite. Keep the Vercel project root at the repository root. The service build runs Prisma migrations before `next build`. Configure Preview variables to use a separate database branch from Production. The site domain also needs to be allowed in Clerk. For extension scans, the same origin must be listed in `externally_connectable.matches` and the extension must be rebuilt. No service binding is needed: the extension calls the website from the user's browser, not from a Vercel service runtime.
 
 ## Evidence
 

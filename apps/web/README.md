@@ -36,7 +36,7 @@ The workspace build script is:
 prisma generate && prisma migrate deploy && next build
 ```
 
-This is also the build Vercel runs when the project root is `apps/web`. It requires `DATABASE_URL` and `DIRECT_URL` to be set and the database to be reachable. `prisma migrate deploy` applies checked-in migrations; it does not create a database or import the legacy SQLite file.
+This is the build command for the `web` Vercel service, whose service root is `apps/web` in the repository-root `vercel.json`. Keep the Vercel project root at the repository root so it reads that configuration. The build requires `DATABASE_URL` and `DIRECT_URL` to be set and the database to be reachable. `prisma migrate deploy` applies checked-in migrations; it does not create a database or import the legacy SQLite file.
 
 To run only the Next.js compiler without applying migrations:
 
