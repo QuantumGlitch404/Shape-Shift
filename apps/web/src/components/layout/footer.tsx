@@ -46,8 +46,8 @@ export function Footer() {
           className="footer-bleed__wordmark"
           aria-label="Shape Shift home"
         >
-          <span>SHAPE</span>
-          <span>SHIFT</span>
+          <span>Shape</span>
+          <span>Shift</span>
         </Link>
         <a
           href="https://github.com/QuantumGlitch404"

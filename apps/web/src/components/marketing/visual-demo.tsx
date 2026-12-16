@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, Pause, Play, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Check, Sparkles } from "lucide-react";
 
 const products = [
   {
@@ -26,12 +25,15 @@ const products = [
 ];
 
 export function VisualDemo() {
-  const prefersReducedMotion = useReducedMotion();
-  const [hasMounted, setHasMounted] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
-  useEffect(() => setHasMounted(true), []);
-  const reduceMotion = hasMounted && !!prefersReducedMotion;
-  const animate = !reduceMotion && isPlaying;
+  const [bagItems, setBagItems] = useState<string[]>([]);
+
+  function toggleBagItem(name: string) {
+    setBagItems((items) =>
+      items.includes(name)
+        ? items.filter((item) => item !== name)
+        : [...items, name],
+    );
+  }
 
   return (
     <div className="overflow-hidden rounded-2xl border border-surface-border bg-[#0A0D0B] shadow-2xl shadow-black/30">
@@ -44,36 +46,10 @@ export function VisualDemo() {
         <span className="hidden sm:block font-mono text-[11px] text-text-tertiary">
           fieldandform.example / shop
         </span>
-        <div className="flex items-center gap-3">
+        <div>
           <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-400">
             A shop, made a little calmer
           </span>
-          <button
-            type="button"
-            onClick={() => setIsPlaying((playing) => !playing)}
-            aria-label={
-              reduceMotion
-                ? "Motion disabled by system preference"
-                : isPlaying
-                  ? "Pause preview motion"
-                  : "Play preview motion"
-            }
-            title={
-              reduceMotion
-                ? "Motion disabled by system preference"
-                : isPlaying
-                  ? "Pause preview motion"
-                  : "Play preview motion"
-            }
-            disabled={!!reduceMotion}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-          >
-            {isPlaying && !reduceMotion ? (
-              <Pause aria-hidden="true" className="h-3.5 w-3.5" />
-            ) : (
-              <Play aria-hidden="true" className="h-3.5 w-3.5" />
-            )}
-          </button>
         </div>
       </div>
 
@@ -109,41 +85,18 @@ export function VisualDemo() {
               </p>
             </aside>
             <div className="grid flex-1 grid-cols-2 gap-3">
-              {products.slice(0, 2).map((product, index) => (
-                <motion.div
-                  key={product.name}
-                  className="relative space-y-2"
-                  animate={
-                    animate
-                      ? { y: [0, index === 0 ? 10 : -8, 0], x: [0, index === 0 ? 3 : -3, 0] }
-                      : { y: 0, x: 0 }
-                  }
-                  transition={{
-                    duration: 7 + index,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                >
-                  <motion.div
+              {products.slice(0, 2).map((product) => (
+                <div key={product.name} className="space-y-2">
+                  <div
                     className={`h-32 rounded-sm bg-gradient-to-br ${product.shade} opacity-80 md:h-36`}
-                    animate={animate ? { scale: [1, 1.07, 1], rotate: [0, index === 0 ? 1.5 : -1.5, 0] } : { scale: 1, rotate: 0 }}
-                    transition={{ duration: 8 + index, repeat: Infinity, ease: "easeInOut", delay: index * 0.3 }}
                   />
-                  <motion.p
-                    className="text-[9px] text-[#c5beb2]"
-                    animate={animate ? { y: [0, -4, 0] } : { y: 0 }}
-                    transition={{ duration: 7 + index, repeat: Infinity, ease: "easeInOut" }}
-                  >
+                  <p className="text-[9px] text-[#c5beb2]">
                     {product.name}
-                  </motion.p>
-                  <motion.p
-                    className="text-[8px] text-[#8d877f]"
-                    animate={animate ? { opacity: [0.65, 1, 0.65] } : { opacity: 1 }}
-                    transition={{ duration: 6 + index, repeat: Infinity, ease: "easeInOut" }}
-                  >
+                  </p>
+                  <p className="text-[8px] text-[#8d877f]">
                     {product.price} · Add to bag
-                  </motion.p>
-                </motion.div>
+                  </p>
+                </div>
               ))}
             </div>
           </div>
@@ -153,14 +106,12 @@ export function VisualDemo() {
         </div>
 
         <div className="hidden items-center justify-center px-4 lg:flex">
-          <motion.div
+          <div
             className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-            animate={animate ? { scale: [1, 1.18, 1], rotate: [0, 5, 0] } : { scale: 1, rotate: 0 }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
             aria-hidden="true"
           >
             <ArrowRight className="h-4 w-4" />
-          </motion.div>
+          </div>
         </div>
 
         <div className="relative min-h-[300px] overflow-hidden bg-[#121711] p-5 md:p-7">
@@ -171,64 +122,52 @@ export function VisualDemo() {
             <div className="flex items-center gap-3 text-[10px] text-[#c7cec4]">
               <span>SHOP</span>
               <span>ABOUT</span>
-              <span>BAG (0)</span>
+              <span>BAG ({bagItems.length})</span>
             </div>
           </div>
           <div className="mb-4">
-            <motion.p
-              className="text-[9px] uppercase tracking-[0.18em] text-emerald-300"
-              animate={
-                animate
-                  ? { x: [0, 9, 0, -5, 0], y: [0, -5, 0], opacity: [0.72, 1, 0.72] }
-                  : { x: 0, y: 0, opacity: 1 }
-              }
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            >
+            <p className="text-[9px] uppercase tracking-[0.18em] text-emerald-300">
               Thoughtful things, made to last
-            </motion.p>
-            <motion.p
-              className="font-display mt-2 text-2xl text-[#f0eee6]"
-              animate={animate ? { y: [0, -4, 0] } : { y: 0 }}
-              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-            >
+            </p>
+            <p className="font-display mt-2 text-2xl text-[#f0eee6]">
               Objects for the everyday.
-            </motion.p>
+            </p>
           </div>
           <div className="grid grid-cols-3 gap-2 md:gap-3">
-            {products.map((product, index) => (
-              <motion.article
-                key={product.name}
-                className="min-w-0"
-                whileHover={reduceMotion ? undefined : { y: -3 }}
-                animate={
-                  animate ? { y: [0, index === 1 ? -9 : 6, 0] } : { y: 0 }
-                }
-                transition={{
-                  duration: 8 + index,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              >
-                <motion.div
-                  className={`h-24 rounded-sm bg-gradient-to-br ${product.shade} md:h-32`}
-                  animate={animate ? { scale: [1, 1.07, 1], rotate: [0, index === 1 ? -1.5 : 1.5, 0] } : { scale: 1, rotate: 0 }}
-                  transition={{ duration: 9 + index, repeat: Infinity, ease: "easeInOut", delay: index * 0.4 }}
-                />
-                <motion.p
-                  className="mt-2 truncate text-[9px] text-[#e7e2d8]"
-                  animate={animate ? { y: [0, -3, 0] } : { y: 0 }}
-                  transition={{ duration: 7 + index, repeat: Infinity, ease: "easeInOut" }}
+            {products.map((product) => (
+              <article key={product.name} className="min-w-0">
+                <button
+                  type="button"
+                  aria-pressed={bagItems.includes(product.name)}
+                  aria-label={
+                    bagItems.includes(product.name)
+                      ? `Remove ${product.name} from bag`
+                      : `Add ${product.name} to bag`
+                  }
+                  onClick={() => toggleBagItem(product.name)}
+                  className="group w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#121711]"
                 >
-                  {product.name}
-                </motion.p>
-                <motion.p
-                  className="mt-1 text-[9px] text-[#aeb6aa]"
-                  animate={animate ? { opacity: [0.7, 1, 0.7] } : { opacity: 1 }}
-                  transition={{ duration: 6 + index, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  {product.category} · {product.price}
-                </motion.p>
-              </motion.article>
+                  <div
+                    className={`h-24 rounded-sm bg-gradient-to-br ${product.shade} md:h-32`}
+                  />
+                  <span className="mt-2 block truncate text-[9px] text-[#e7e2d8]">
+                    {product.name}
+                  </span>
+                  <span className="mt-1 block text-[9px] text-[#aeb6aa]">
+                    {product.category} · {product.price}
+                  </span>
+                  <span className="mt-2 inline-flex items-center gap-1 text-[9px] text-emerald-300">
+                    {bagItems.includes(product.name) ? (
+                      <>
+                        <Check aria-hidden="true" className="h-3 w-3" />
+                        Added to bag
+                      </>
+                    ) : (
+                      "Add to bag"
+                    )}
+                  </span>
+                </button>
+              </article>
             ))}
           </div>
           <div className="mt-4 flex justify-end">
