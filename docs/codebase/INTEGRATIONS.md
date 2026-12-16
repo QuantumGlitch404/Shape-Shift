@@ -1,20 +1,36 @@
 # Integrations
 
-| Service | Why the project uses it | Configuration |
-|---|---|---|
-| Clerk | Sign-in and account identity for the website | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` |
-| PostgreSQL / Neon | Stores tokens, scans, transformations, and rules | `DATABASE_URL`, `DIRECT_URL` |
-| Chrome extension APIs | Tabs, storage, script injection, and messages | Declared in `apps/extension/public/manifest.json` |
-| Anthropic | Optional transformation suggestions | `ANTHROPIC_API_KEY` |
-| Vercel | Suggested host for the Next.js workspace | Project root `apps/web`; environment variables set in project settings |
+## Integration inventory
 
-## Data locations
+| System | Type | Purpose | Authentication | Criticality | Evidence |
+|---|---|---|---|---|---|
+| Clerk | Identity service | Website sign-in and account identity | Publishable and secret environment keys | High | `apps/web/src/middleware.ts`, `apps/web/src/app/layout.tsx` |
+| PostgreSQL / Neon | Relational database | Stores tokens, scans, transformations, and rules | `DATABASE_URL`, `DIRECT_URL` | High | `apps/web/prisma/schema.prisma`, `apps/web/prisma.config.ts` |
+| Chrome extension APIs | Browser platform | Tabs, storage, messages, scripts, and page access | Browser extension permissions | High | `apps/extension/public/manifest.json` |
+| Anthropic | External HTTP API | Optional design suggestions | `ANTHROPIC_API_KEY` | Low; built-in fallback exists | `apps/web/src/lib/ai-generator.ts` |
+| Vercel | Hosting platform | Hosts the Next.js workspace | Project environment settings | High for production hosting | `apps/web/package.json`, deployment guide |
 
-- PostgreSQL stores account records and saved rules.
-- Chrome local storage holds the extension's token hash and cached rules.
-- The dashboard checks PostgreSQL for scan updates while a scan is active.
+## Data stores
 
-The extension sends the hash of its connection token as a Bearer value. The API looks up the owning account before returning that account's rules.
+| Store | Role | Access layer | Key risk |
+|---|---|---|---|
+| PostgreSQL | Account-owned tokens, scans, transformations, and rules | Prisma Client in `apps/web/src/lib/db.ts` | Production/Preview environments must use separate databases |
+| Chrome local storage | Token hash, backend origin, and cached rules | Extension popup and service worker | A local token hash remains until the user disconnects or replaces it |
+| Legacy SQLite file | Tracked historical artifact; not active app storage | No active application access | It is not migrated and is not a production backup |
+
+## Secrets and configuration
+
+- Clerk and database credentials come from environment variables, not source constants.
+- `apps/web/.env.example` contains placeholders only.
+- The extension receives a token hash; the database stores the hash rather than the raw token.
+- No automatic secret rotation service is configured. Creating a replacement token rotates the account's stored token hash.
+
+## Reliability and observability
+
+- Anthropic requests have a built-in options fallback when the external service is missing or fails.
+- The app has no explicit timeout or general network retry policy for Anthropic requests.
+- Prisma/route failures are logged with `console.error`; there is no metrics or distributed tracing configuration in this repository.
+- Vercel build execution applies migrations before compiling Next.js. Preview should use a separate Neon branch from Production.
 
 ## Evidence
 
@@ -24,6 +40,9 @@ The extension sends the hash of its connection token as a Bearer value. The API 
 - `apps/web/prisma.config.ts`
 - `apps/web/src/lib/auth-helper.ts`
 - `apps/web/src/lib/ai-generator.ts`
-- `apps/web/src/lib/sse.ts`
+- `apps/web/src/app/api/scans/[scanId]/route.ts`
+- `apps/web/src/app/api/transformations/client-sync/route.ts`
 - `apps/extension/public/manifest.json`
 - `apps/extension/src/background.ts`
+- `apps/web/.env.example`
+- `apps/web/package.json`

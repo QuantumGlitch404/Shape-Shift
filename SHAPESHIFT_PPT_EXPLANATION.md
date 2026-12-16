@@ -40,6 +40,16 @@ The Next.js workspace can be imported into Vercel with `apps/web` as the project
 
 During a scan, the dashboard checks PostgreSQL for progress and selected elements. The state is stored in the database, so separate Vercel function instances can read it.
 
+The web package runs Prisma migrations as part of its deployment build. Preview deployments should use a separate Neon branch from Production. The legacy SQLite file is not imported.
+
+For the exact environment-variable list, Clerk domain setup, extension origin, deployment checks, and recovery steps, see [the Vercel deployment guide](./docs/DEPLOYMENT_VERCEL.md). The route payloads are listed in [the API reference](./docs/API_REFERENCE.md).
+
+## Current limits
+
+- Hosting accounts and production credentials still need to be supplied by the project owner.
+- The repository has no automated test suite or CI workflow.
+- The deployment guide's live Neon and Clerk steps must be checked in the owner's Vercel and provider accounts.
+
 ## Evidence
 
 - `apps/web/src/app/(dashboard)/`
@@ -49,3 +59,6 @@ During a scan, the dashboard checks PostgreSQL for progress and selected element
 - `apps/extension/src/content.ts`
 - `apps/extension/src/popup.tsx`
 - `packages/shared-types/src/index.ts`
+- `apps/web/package.json`
+- `apps/web/prisma.config.ts`
+- `docs/DEPLOYMENT_VERCEL.md`

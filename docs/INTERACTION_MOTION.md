@@ -1,24 +1,42 @@
 # Motion and interaction
 
-Motion helps show where a page is going, what changed, and which controls can be used. The site keeps content readable when animation is disabled.
+Motion is used to explain a change, point to an active control, or give the visual previews some life. It should not delay reading or make a control harder to use. The pages must remain understandable when motion is reduced or unavailable.
 
-## What moves
+## Where motion is used
 
-- Page changes use a short fade and small vertical shift.
-- Major sections reveal once as they enter the viewport.
-- The home-page visual demo and gallery previews have slow, decorative movement.
-- The gallery has a pause control. Buttons, links, and the footer credit respond to hover and keyboard focus.
-- The extension popup uses short entrance and view-change animations.
+- `PageTransition` animates route changes with opacity and a small vertical shift.
+- `ScrollMotion` watches sections marked for reveal and animates them into view.
+- The home-page visual demo and gallery use their own decorative movement.
+- The gallery includes a control to pause or resume its movement.
+- Buttons, links, and the footer credit have hover and keyboard-focus states.
+- The extension popup uses brief entrance and view-change transitions.
 
-## Accessibility and performance
+Decorative motion is not a required step in any user task. The page content and controls remain present if an animation does not run.
 
-- The web app follows the operating system's reduced-motion preference.
-- The extension removes or shortens movement when reduced motion is enabled.
-- Controls remain ordinary buttons or links and can be used with a keyboard.
-- Decorative graphics are hidden from assistive technology where appropriate.
-- Most motion uses opacity and transforms rather than changing layout dimensions.
+## Accessibility
 
-Before changing these patterns, test keyboard focus, a narrow viewport, and the reduced-motion setting.
+- `MotionConfig` uses the operating system's reduced-motion preference.
+- CSS and extension styles reduce or remove movement when `prefers-reduced-motion` is active.
+- Interactive elements remain native buttons or links and should keep a visible focus style.
+- Decorative graphics should not add duplicate screen-reader content.
+- Animation must not be the only indication that a scan, connection, or rule changed.
+
+## Performance
+
+- Prefer opacity and transforms for animation; avoid continuous animation of layout dimensions.
+- Keep ambient movement slow and limited to decorative elements.
+- Do not add a smooth-scroll dependency or a custom cursor without a product need and a clear accessibility fallback.
+- Test the gallery pause control and reduced-motion behavior on mobile and desktop.
+
+## Review checklist
+
+When changing motion:
+
+1. Use the site with keyboard only and verify focus is visible.
+2. Enable reduced motion in the operating system or browser and reload.
+3. Check at a narrow viewport and at 200% zoom.
+4. Confirm controls still work when animation is paused or has not yet started.
+5. Watch for text overlap, clipped controls, or scroll jumps.
 
 ## Evidence
 

@@ -1,30 +1,60 @@
-# Web app
+# Shape Shift web app
 
-This folder contains the Next.js website, sign-in pages, dashboard, and API routes.
+This workspace contains the Next.js website, sign-in pages, dashboard, and server API. The browser extension is built separately from `apps/extension`.
 
 ## Local setup
 
-From the repository root, install the workspace packages:
+From the repository root:
 
 ```powershell
 pnpm install
+Copy-Item apps/web/.env.example apps/web/.env
 ```
 
-Copy `.env.example` to `.env` in this folder. Fill in the Clerk keys and PostgreSQL connection strings. `DATABASE_URL` should use the pooled Neon URL; `DIRECT_URL` should use the direct URL. The optional `ANTHROPIC_API_KEY` enables external suggestions.
+Edit `apps/web/.env` and set:
 
-Apply database migrations and start the app:
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` from your Clerk application.
+- `DATABASE_URL` to a pooled PostgreSQL connection.
+- `DIRECT_URL` to a direct PostgreSQL connection for migrations.
+- `ANTHROPIC_API_KEY` only if you want to enable external suggestions.
+
+Apply the current PostgreSQL migrations, then start the web app:
 
 ```powershell
+pnpm --filter web exec prisma validate
 pnpm --filter web exec prisma migrate deploy
 pnpm --filter web dev
 ```
 
-The site runs at `http://localhost:3000`.
+The local address is `http://localhost:3000`. Never commit `.env` or paste a real secret into a support request.
 
-## Vercel
+## Build behavior
 
-Import the repository, set the project root to `apps/web`, then add `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `DATABASE_URL`, and `DIRECT_URL` in Vercel's project settings. The build command in this workspace runs Prisma migrations before building the Next.js app. Keep preview and production databases separate.
+The workspace build script is:
 
-The extension only accepts messages from origins listed in `apps/extension/public/manifest.json`. Add the deployed site origin there before using scans with the published site.
+```text
+prisma generate && prisma migrate deploy && next build
+```
 
-See the [root README](../../README.md) for setup and the [system design](../../docs/SYSTEM_DESIGN.md) for current deployment limits.
+This is also the build Vercel runs when the project root is `apps/web`. It requires `DATABASE_URL` and `DIRECT_URL` to be set and the database to be reachable. `prisma migrate deploy` applies checked-in migrations; it does not create a database or import the legacy SQLite file.
+
+To run only the Next.js compiler without applying migrations:
+
+```powershell
+pnpm --filter web exec next build
+```
+
+For a Vercel release, follow [the deployment guide](../../docs/DEPLOYMENT_VERCEL.md). Use a separate Neon branch for Preview deployments.
+
+## Main routes
+
+- Public pages: `/`, `/pricing`, `/gallery`, `/docs`, `/api`, `/about`, `/contact`, and `/privacy`.
+- Account pages: `/sign-in` and `/sign-up`.
+- Dashboard pages: `/dashboard`, `/transformations`, `/transformations/new`, `/transformations/configure`, `/site-rules`, `/analytics`, and `/settings`.
+- API handlers live in `src/app/api/`. Their request contracts and authentication requirements are in [the API reference](../../docs/API_REFERENCE.md).
+
+## Extension connection
+
+The extension sends requests through its service worker to the same web origin that sent the `START_SCAN` message. The deployed origin must be listed under `externally_connectable.matches` in `apps/extension/public/manifest.json`; rebuild and reload the extension after changing that list.
+
+See the [system design](../../docs/SYSTEM_DESIGN.md) for the scan and rule flows, and [the root README](../../README.md) for the full local setup.
