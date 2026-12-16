@@ -17,10 +17,10 @@ Do not use the legacy SQLite file as the Vercel database. The active Prisma sche
 
 1. Create a Neon project and a production branch.
 2. Copy the pooled connection string for the app's `DATABASE_URL`.
-3. Copy the direct connection string for `DIRECT_URL`.
+3. Optionally copy the direct connection string for `DIRECT_URL`; it is recommended for migrations.
 4. Keep both values private. Do not put them in the repository or a screenshot.
 
-The application uses `DATABASE_URL` for normal Prisma queries. Prisma's deployment migration step uses `DIRECT_URL` when it is available. Use a Neon direct URL for migrations rather than a pooled URL.
+The application uses `DATABASE_URL` for normal Prisma queries. Prisma's deployment migration step prefers `DIRECT_URL` when it is set and falls back to `DATABASE_URL` when it is not. A direct Neon URL is recommended for migrations, especially when `DATABASE_URL` uses a pooler.
 
 ## 2. Import the GitHub project
 
@@ -49,7 +49,7 @@ Add these in **Project Settings → Environment Variables** before deploying:
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Production and Preview | Clerk publishable key for the matching environment |
 | `CLERK_SECRET_KEY` | Production and Preview | Matching Clerk secret key |
 | `DATABASE_URL` | Production and Preview | Pooled URL for that environment's Neon branch |
-| `DIRECT_URL` | Production and Preview | Direct URL for that same Neon branch |
+| `DIRECT_URL` | Optional | Direct URL for the same Neon branch; migrations fall back to `DATABASE_URL` if omitted |
 | `ANTHROPIC_API_KEY` | Optional | Set only if external suggestions are wanted |
 
 Use separate Clerk and Neon settings for Preview and Production. In particular, do not point Preview builds at the production database: each Preview build runs `prisma migrate deploy` against the database configured for that environment.
@@ -107,11 +107,11 @@ Use a stable custom domain for production. Vercel preview URLs change and should
 
 ### Prisma fails before Next.js starts
 
-- Check that `DATABASE_URL` and `DIRECT_URL` are both set for the selected Vercel environment.
-- Confirm each URL points to the same Neon branch.
-- Use the pooled URL for `DATABASE_URL` and the direct URL for `DIRECT_URL`.
+- Check that `DATABASE_URL` is set for the selected Vercel environment and points to a reachable database.
+- If `DIRECT_URL` is set, confirm it points to the same Neon branch.
+- Use the pooled URL for `DATABASE_URL` and the direct URL for `DIRECT_URL` when available.
 - Confirm the database is online and the URL includes the required SSL settings supplied by Neon.
-- Make sure the database role used by `DIRECT_URL` can create and alter tables.
+- Make sure the database role used by the migration connection (`DIRECT_URL`, or `DATABASE_URL` when it is omitted) can create and alter tables.
 - Read the first Prisma error in the build log; do not hide it by removing the migration step.
 
 ### Build succeeds, but pages return errors

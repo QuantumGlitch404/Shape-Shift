@@ -15,7 +15,7 @@ Edit `apps/web/.env` and set:
 
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` from your Clerk application.
 - `DATABASE_URL` to a pooled PostgreSQL connection.
-- `DIRECT_URL` to a direct PostgreSQL connection for migrations.
+- `DIRECT_URL` optionally to a direct PostgreSQL connection for migrations. If omitted, migrations use `DATABASE_URL`.
 - `ANTHROPIC_API_KEY` only if you want to enable external suggestions.
 
 Apply the current PostgreSQL migrations, then start the web app:
@@ -36,7 +36,7 @@ The workspace build script is:
 prisma generate && prisma migrate deploy && next build
 ```
 
-This is the build command for the `web` Vercel service, whose service root is `apps/web` in the repository-root `vercel.json`. Keep the Vercel project root at the repository root so it reads that configuration. The build requires `DATABASE_URL` and `DIRECT_URL` to be set and the database to be reachable. `prisma migrate deploy` applies checked-in migrations; it does not create a database or import the legacy SQLite file.
+This is the build command for the `web` Vercel service, whose service root is `apps/web` in the repository-root `vercel.json`. Keep the Vercel project root at the repository root so it reads that configuration. The build requires `DATABASE_URL` and a reachable database. `DIRECT_URL` is optional; when set, it is preferred for migrations, otherwise migrations use `DATABASE_URL`. `prisma migrate deploy` applies checked-in migrations; it does not create a database or import the legacy SQLite file.
 
 To run only the Next.js compiler without applying migrations:
 

@@ -7,7 +7,9 @@ const databaseUrl =
   process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"];
 
 if (!databaseUrl) {
-  throw new Error("DATABASE_URL must be set before running Prisma commands.");
+  throw new Error(
+    "Set DATABASE_URL before running Prisma commands. DIRECT_URL is optional and preferred for migrations.",
+  );
 }
 
 export default defineConfig({

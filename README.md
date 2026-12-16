@@ -40,7 +40,7 @@ Run these commands from the repository root.
    Copy-Item apps/web/.env.example apps/web/.env
    ```
 
-   Fill in real Clerk and PostgreSQL values in `apps/web/.env`. Use a pooled PostgreSQL URL for `DATABASE_URL` and a direct URL for `DIRECT_URL`. Never commit this file or paste real keys into an issue.
+   Fill in real Clerk and PostgreSQL values in `apps/web/.env`. Use a pooled PostgreSQL URL for `DATABASE_URL`; `DIRECT_URL` is optional but recommended for migrations. Never commit this file or paste real keys into an issue.
 
 3. Check the Prisma schema and apply migrations to your development database:
 
@@ -73,7 +73,7 @@ Run these commands from the repository root.
    - Choose `apps/extension/dist`.
    - Copy the extension ID shown by the browser.
 
-The web app's `build` script runs `prisma generate`, `prisma migrate deploy`, and `next build` in that order. It needs both database URLs and a reachable PostgreSQL database. The extension build does not need database credentials.
+The web app's `build` script runs `prisma generate`, `prisma migrate deploy`, and `next build` in that order. It needs `DATABASE_URL` and a reachable PostgreSQL database. `DIRECT_URL` is optional and preferred for migrations; when omitted, migrations use `DATABASE_URL`. The extension build does not need database credentials.
 
 ## Connect and use the extension
 
@@ -95,7 +95,7 @@ The `vercel.json` at the repository root configures one Vercel service, `web`. T
 
 1. Import `QuantumGlitch404/Shape-Shift` from GitHub.
 2. Keep the Vercel project root at the repository root. The config sets the service root to `apps/web`, selects Next.js, and routes all public paths to it. Do not set Vercel's project root to `apps/web`, or it will not read the root `vercel.json`.
-3. Create a PostgreSQL database in Neon. Use its pooled connection string for `DATABASE_URL` and its direct connection string for `DIRECT_URL`.
+3. Create a PostgreSQL database in Neon. Use its pooled connection string for `DATABASE_URL`; a direct connection string for `DIRECT_URL` is recommended for migrations.
 4. Add the required Clerk and database variables in Vercel before the first build:
    - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
    - `CLERK_SECRET_KEY`
@@ -117,7 +117,7 @@ The app now uses PostgreSQL. A legacy SQLite file, `apps/web/dev.db`, is still p
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | Clerk browser components |
 | `CLERK_SECRET_KEY` | Yes | Clerk server-side authentication |
 | `DATABASE_URL` | Yes | Pooled PostgreSQL connection used by the app |
-| `DIRECT_URL` | Yes | Direct PostgreSQL connection used for migrations |
+| `DIRECT_URL` | No | Optional direct PostgreSQL connection used for migrations; falls back to `DATABASE_URL` |
 | `ANTHROPIC_API_KEY` | No | Optional suggestion generation; built-in options remain available without it |
 
 Use `apps/web/.env.example` as the variable-name reference. For Vercel, add values in **Project Settings → Environment Variables** rather than committing a local `.env` file.
@@ -139,7 +139,7 @@ pnpm --filter extension build
 
 | Symptom | Check |
 | --- | --- |
-| Build stops during Prisma setup | Confirm both database URLs are set in the active Vercel environment, and that `DIRECT_URL` reaches the correct Neon database. |
+| Build stops during Prisma setup | Confirm `DATABASE_URL` is set in the active Vercel environment and reaches PostgreSQL. If set, confirm `DIRECT_URL` points to the same database branch. |
 | Sign-in returns an error after deployment | Check the Clerk keys and add the deployed domain to Clerk's allowed domains/origins. |
 | The extension says it cannot reach the website | Check the exact site origin in `externally_connectable.matches`, then rebuild and reload the extension. |
 | Rules do not appear on a page | Confirm the extension is connected, enabled for that domain, and has permission to run on the site. |

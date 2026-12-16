@@ -65,13 +65,13 @@ pnpm --filter web exec next build
 pnpm --filter extension build
 ```
 
-The deploy build is `pnpm --filter web build`; it generates Prisma Client, applies database migrations, then builds Next.js. It needs `DATABASE_URL` and `DIRECT_URL` set and the database reachable. Use `pnpm --filter web exec next build` for a compiler-only build that does not apply migrations.
+The deploy build is `pnpm --filter web build`; it generates Prisma Client, applies database migrations, then builds Next.js. It needs `DATABASE_URL` and a reachable database. `DIRECT_URL` is optional and preferred for migrations; the migration config falls back to `DATABASE_URL`. Use `pnpm --filter web exec next build` for a compiler-only build that does not apply migrations.
 
 ## Environment variables
 
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` are required for sign-in.
 - `DATABASE_URL` is the application's PostgreSQL connection. Use a pooled Neon URL for Vercel.
-- `DIRECT_URL` is used by Prisma migrations. Use Neon’s direct URL.
+- `DIRECT_URL`, when configured, is preferred by Prisma migrations. Use Neon’s direct URL.
 - `ANTHROPIC_API_KEY` is optional.
 
 Use `apps/web/.env.example` as a starting point. Do not commit real credentials.
@@ -79,7 +79,7 @@ Use `apps/web/.env.example` as a starting point. Do not commit real credentials.
 ## Configuration and runtime constraints
 
 - The Prisma provider is PostgreSQL; SQLite is not a supported runtime database.
-- `DATABASE_URL` is used for application queries and `DIRECT_URL` is used for migrations.
+- `DATABASE_URL` is used for application queries and as the migration fallback; `DIRECT_URL` is the optional migration connection.
 - The Vercel build applies migrations, so its environment must point to a reachable database before deployment.
 - The extension reads the website origin from the sender and uses it as the backend origin. That website must be in the extension's external-message allowlist.
 

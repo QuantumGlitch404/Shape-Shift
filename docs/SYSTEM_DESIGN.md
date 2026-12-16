@@ -114,9 +114,9 @@ The API is an internal application API, not a versioned public service. See [the
 The Prisma datasource is PostgreSQL. Neon is the hosted example:
 
 - `DATABASE_URL` is the pooled connection used by the app.
-- `DIRECT_URL` is the direct connection used by Prisma migrations.
+- `DIRECT_URL` is the optional direct connection preferred by Prisma migrations. When it is unset, migrations use `DATABASE_URL`.
 
-The web build runs `prisma generate`, `prisma migrate deploy`, and `next build`. Vercel therefore needs both URLs before it starts a deployment. Preview deployments should use a separate Neon branch so preview migrations and test data cannot affect production.
+The web build runs `prisma generate`, `prisma migrate deploy`, and `next build`. Vercel needs `DATABASE_URL` and a reachable PostgreSQL database; migrations prefer `DIRECT_URL` but fall back to `DATABASE_URL`. Preview deployments should use a separate Neon branch so preview migrations and test data cannot affect production.
 
 The legacy SQLite file at `apps/web/dev.db` is not read by the application and is not imported by the PostgreSQL migrations.
 

@@ -5,7 +5,7 @@
 | System | Type | Purpose | Authentication | Criticality | Evidence |
 |---|---|---|---|---|---|
 | Clerk | Identity service | Website sign-in and account identity | Publishable and secret environment keys | High | `apps/web/src/middleware.ts`, `apps/web/src/app/layout.tsx` |
-| PostgreSQL / Neon | Relational database | Stores tokens, scans, transformations, and rules | `DATABASE_URL`, `DIRECT_URL` | High | `apps/web/prisma/schema.prisma`, `apps/web/prisma.config.ts` |
+| PostgreSQL / Neon | Relational database | Stores tokens, scans, transformations, and rules | `DATABASE_URL` required; `DIRECT_URL` optional for migrations | High | `apps/web/prisma/schema.prisma`, `apps/web/prisma.config.ts` |
 | Chrome extension APIs | Browser platform | Tabs, storage, messages, scripts, and page access | Browser extension permissions | High | `apps/extension/public/manifest.json` |
 | Anthropic | External HTTP API | Optional design suggestions | `ANTHROPIC_API_KEY` | Low; built-in fallback exists | `apps/web/src/lib/ai-generator.ts` |
 | Vercel | Hosting platform | Routes public traffic to the `web` Next.js service | Project environment settings | High for production hosting | `vercel.json`, `apps/web/package.json`, deployment guide |

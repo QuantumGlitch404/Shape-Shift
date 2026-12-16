@@ -36,7 +36,7 @@ The database keeps a hash of the connection token. The extension stores that has
 
 ## Hosting
 
-Import the repository root into Vercel. The root `vercel.json` routes public traffic to the `web` Next.js service in `apps/web`; the Chrome extension is built and distributed separately. Add Clerk keys and Neon `DATABASE_URL` and `DIRECT_URL` values before deploying.
+Import the repository root into Vercel. The root `vercel.json` routes public traffic to the `web` Next.js service in `apps/web`; the Chrome extension is built and distributed separately. Add Clerk keys and Neon `DATABASE_URL` before deploying. `DIRECT_URL` is optional but recommended for migrations.
 
 During a scan, the dashboard checks PostgreSQL for progress and selected elements. The state is stored in the database, so separate Vercel function instances can read it.
 

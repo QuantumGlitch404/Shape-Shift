@@ -23,7 +23,7 @@ The `next build` command checks the web app without applying database migrations
 pnpm --filter web build
 ```
 
-It runs Prisma Client generation, `prisma migrate deploy`, and then `next build`. It requires `DATABASE_URL` and `DIRECT_URL` and a reachable PostgreSQL database. Run it against a disposable database before relying on it for Production.
+It runs Prisma Client generation, `prisma migrate deploy`, and then `next build`. It requires `DATABASE_URL` and a reachable PostgreSQL database. `DIRECT_URL` is optional; when omitted, migrations use `DATABASE_URL`. Run it against a disposable database before relying on it for Production.
 
 The extension's Vite build passes, but a separate `pnpm --filter extension exec tsc --noEmit` check currently fails. The Chrome global types are not picked up by the default TypeScript invocation, and additional strict diagnostics remain even when Chrome types are explicitly included. The Vite build transpiles the extension but does not run that TypeScript check.
 
