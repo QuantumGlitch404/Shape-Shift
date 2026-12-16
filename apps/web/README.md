@@ -1,6 +1,6 @@
 # Shape Shift web app
 
-This workspace contains the Next.js website, sign-in pages, dashboard, and server API. The browser extension is built separately from `apps/extension`.
+This workspace contains the Next.js website, sign-in pages, dashboard, and server API. Without `SHAPESHIFT_DATABASE_MODE=enabled`, it runs a browser-local demo; the browser extension is built separately from `apps/extension`.
 
 ## Local setup
 
@@ -8,19 +8,20 @@ From the repository root:
 
 ```powershell
 pnpm install
-Copy-Item apps/web/.env.example apps/web/.env
 ```
 
-Edit `apps/web/.env` and set:
-
-- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` from your Clerk application.
-- `DATABASE_URL` to a pooled PostgreSQL connection.
-- `DIRECT_URL` optionally to a direct PostgreSQL connection for migrations. If omitted, migrations use `DATABASE_URL`.
-- `ANTHROPIC_API_KEY` only if you want to enable external suggestions.
-
-Apply the current PostgreSQL migrations, then start the web app:
+To run the default browser-local demo, start the app without an environment file:
 
 ```powershell
+pnpm --filter web dev
+```
+
+Rules are stored in the browser's local storage. Sign-in, cloud sync, extension scans, and server API actions are not available in this mode.
+
+For account-backed mode, copy the example environment file and set `SHAPESHIFT_DATABASE_MODE=enabled`, Clerk keys, and a PostgreSQL `DATABASE_URL`. `DIRECT_URL` is optional and recommended for migrations. Then apply the migrations:
+
+```powershell
+Copy-Item apps/web/.env.example apps/web/.env
 pnpm --filter web exec prisma validate
 pnpm --filter web exec prisma migrate deploy
 pnpm --filter web dev
@@ -33,10 +34,10 @@ The local address is `http://localhost:3000`. Never commit `.env` or paste a rea
 The workspace build script is:
 
 ```text
-prisma generate && prisma migrate deploy && next build
+node scripts/build.mjs
 ```
 
-This is the build command for the `web` Vercel service, whose service root is `apps/web` in the repository-root `vercel.json`. Keep the Vercel project root at the repository root so it reads that configuration. The build requires `DATABASE_URL` and a reachable database. `DIRECT_URL` is optional; when set, it is preferred for migrations, otherwise migrations use `DATABASE_URL`. `prisma migrate deploy` applies checked-in migrations; it does not create a database or import the legacy SQLite file.
+By default this generates Prisma Client and builds the browser-local demo without a database. Set `SHAPESHIFT_DATABASE_MODE=enabled` to run migrations before the Next.js build. The Vercel service root is `apps/web` in the repository-root `vercel.json`; keep the Vercel project root at the repository root.
 
 To run only the Next.js compiler without applying migrations:
 

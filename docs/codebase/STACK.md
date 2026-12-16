@@ -65,12 +65,12 @@ pnpm --filter web exec next build
 pnpm --filter extension build
 ```
 
-The deploy build is `pnpm --filter web build`; it generates Prisma Client, applies database migrations, then builds Next.js. It needs `DATABASE_URL` and a reachable database. `DIRECT_URL` is optional and preferred for migrations; the migration config falls back to `DATABASE_URL`. Use `pnpm --filter web exec next build` for a compiler-only build that does not apply migrations.
+The deploy build is `pnpm --filter web build`, implemented by `apps/web/scripts/build.mjs`. It generates Prisma Client and builds Next.js in browser-local demo mode by default. Set `SHAPESHIFT_DATABASE_MODE=enabled` to also apply migrations and enable account-backed server features.
 
 ## Environment variables
 
-- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` are required for sign-in.
-- `DATABASE_URL` is the application's PostgreSQL connection. Use a pooled Neon URL for Vercel.
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` are needed for account-backed sign-in.
+- `DATABASE_URL` is the PostgreSQL connection for account-backed mode. Use a pooled Neon URL for Vercel.
 - `DIRECT_URL`, when configured, is preferred by Prisma migrations. Use Neon’s direct URL.
 - `ANTHROPIC_API_KEY` is optional.
 
@@ -79,13 +79,13 @@ Use `apps/web/.env.example` as a starting point. Do not commit real credentials.
 ## Configuration and runtime constraints
 
 - The Prisma provider is PostgreSQL; SQLite is not a supported runtime database.
-- `DATABASE_URL` is used for application queries and as the migration fallback; `DIRECT_URL` is the optional migration connection.
-- The Vercel build applies migrations, so its environment must point to a reachable database before deployment.
+- `DATABASE_URL` is used for account-backed queries and as the migration fallback; `DIRECT_URL` is the optional migration connection.
+- The Vercel build skips migrations in its default demo mode. Account-backed deployments opt into migrations and require a reachable database.
 - The extension reads the website origin from the sender and uses it as the backend origin. That website must be in the extension's external-message allowlist.
 
 ## Deployment shape
 
-The repository-root `vercel.json` defines a Vercel service named `web`, with `apps/web` as its service root and a catch-all public rewrite. Keep the Vercel project root at the repository root. The service build runs Prisma migrations before `next build`. Configure Preview variables to use a separate database branch from Production. The site domain also needs to be allowed in Clerk. For extension scans, the same origin must be listed in `externally_connectable.matches` and the extension must be rebuilt. No service binding is needed: the extension calls the website from the user's browser, not from a Vercel service runtime.
+The repository-root `vercel.json` defines a Vercel service named `web`, with `apps/web` as its service root and a catch-all public rewrite. Keep the Vercel project root at the repository root. Without explicit database mode, it builds the browser-local demo and skips migrations. Account-backed mode requires database and Clerk configuration. For extension scans, the same origin must be listed in `externally_connectable.matches` and the extension must be rebuilt.
 
 ## Evidence
 

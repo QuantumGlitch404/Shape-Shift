@@ -4,6 +4,8 @@ These routes connect the dashboard to the extension. They are an application API
 
 All request bodies are JSON. Extension requests carry the token hash in `Authorization: Bearer <token-hash>`. Dashboard requests use the signed-in Clerk session.
 
+When `SHAPESHIFT_DATABASE_MODE` is not set to `enabled`, the site runs in browser-local demo mode. API endpoints under `/api/*` return HTTP 503 because no server database or account session is configured; the demo dashboard saves its rules in browser local storage instead.
+
 ## Authentication
 
 | Credential | Used by | Notes |

@@ -2,7 +2,7 @@
 
 Shape Shift is a website and Chromium extension for changing how a website looks in your own browser. Pick an element, choose a visual change, and save it for that site. The extension applies your rules when you visit the site again; it does not change the page for other people.
 
-The project is still a prototype. Hosting, account settings, database access, and extension permissions need to be reviewed before a public launch.
+The project is still a prototype. By default, the website runs in a browser-local demo mode and does not need a database or account provider. Database-backed accounts and extension scans require the optional production setup described below.
 
 ## What is in the repository
 
@@ -13,14 +13,14 @@ The project is still a prototype. Hosting, account settings, database access, an
 | `packages/shared-types` | Types shared by the website and extension |
 | `docs` | Deployment, API, system design, and codebase notes |
 
-The repository is a pnpm workspace managed with Turborepo. The website uses Next.js, Clerk, Prisma, and PostgreSQL. Neon is the documented hosted PostgreSQL option. The extension uses Chrome Manifest V3.
+The repository is a pnpm workspace managed with Turborepo. The website uses Next.js; its optional account-backed mode uses Clerk, Prisma, and PostgreSQL. Neon is the documented hosted PostgreSQL option. The extension uses Chrome Manifest V3.
 
 ## Requirements
 
 - Node.js supported by the installed Next.js and Prisma versions. This repository does not pin a Node.js release.
 - pnpm 9.1.1 (the version recorded in the root `package.json`).
-- A Clerk application for sign-in.
-- A PostgreSQL database for scans and saved rules. Use a disposable database for local development.
+- No external account or database service is needed for the browser-local demo.
+- A Clerk application and PostgreSQL database are needed only for account-backed mode.
 - A Chromium browser for loading and testing the extension.
 - An Anthropic API key only if you want to use external suggestions. Built-in suggestions work without it.
 
@@ -34,15 +34,17 @@ Run these commands from the repository root.
    pnpm install
    ```
 
-2. Create the web app environment file:
+2. Start the website without setting up external services:
 
    ```powershell
-   Copy-Item apps/web/.env.example apps/web/.env
+   pnpm --filter web dev
    ```
 
-   Fill in real Clerk and PostgreSQL values in `apps/web/.env`. Use a pooled PostgreSQL URL for `DATABASE_URL`; `DIRECT_URL` is optional but recommended for migrations. Never commit this file or paste real keys into an issue.
+   Open [http://localhost:3000](http://localhost:3000). Without `SHAPESHIFT_DATABASE_MODE=enabled`, the site uses browser-local demo mode. Rules you add are saved only in that browser.
 
-3. Check the Prisma schema and apply migrations to your development database:
+3. To enable account-backed mode, copy `apps/web/.env.example` to `apps/web/.env`, set `SHAPESHIFT_DATABASE_MODE=enabled`, and provide real Clerk keys and a PostgreSQL `DATABASE_URL`. `DIRECT_URL` is optional but recommended for migrations. Never commit `.env` or paste real keys into an issue.
+
+4. In account-backed mode, check the Prisma schema and apply migrations:
 
    ```powershell
    pnpm --filter web exec prisma validate
@@ -50,14 +52,6 @@ Run these commands from the repository root.
    ```
 
    The migrations target PostgreSQL. They do not import data from the legacy SQLite file.
-
-4. Start the website:
-
-   ```powershell
-   pnpm --filter web dev
-   ```
-
-   Open [http://localhost:3000](http://localhost:3000).
 
 5. Build the extension:
 
@@ -73,11 +67,11 @@ Run these commands from the repository root.
    - Choose `apps/extension/dist`.
    - Copy the extension ID shown by the browser.
 
-The web app's `build` script runs `prisma generate`, `prisma migrate deploy`, and `next build` in that order. It needs `DATABASE_URL` and a reachable PostgreSQL database. `DIRECT_URL` is optional and preferred for migrations; when omitted, migrations use `DATABASE_URL`. The extension build does not need database credentials.
+The web build runs `prisma generate` and `next build` in demo mode, skipping database migrations. Set `SHAPESHIFT_DATABASE_MODE=enabled` to opt into database-backed mode; then the build also applies migrations and requires a reachable PostgreSQL database. The extension build does not need database credentials.
 
 ## Connect and use the extension
 
-1. Sign in to the website and open **Settings**.
+1. In account-backed mode, sign in to the website and open **Settings**.
 2. Create a connection token. The full token is shown once; copy it before closing the message.
 3. Open the extension popup, paste the token, and select **Connect extension**.
 4. In the dashboard, open **Scan a website**. Enter the target URL and the extension ID from `chrome://extensions`.
@@ -85,39 +79,39 @@ The web app's `build` script runs `prisma generate`, `prisma migrate deploy`, an
 6. Return to the dashboard, choose the suggested changes, and save the rules.
 7. Open the target site again. The extension syncs your rules and applies them in your browser.
 
-The dashboard checks scan state about every 1.5 seconds while a scan is active. The scan record, detected components, and selected component IDs are stored in PostgreSQL so separate Vercel functions can read the same state.
+The database-backed dashboard checks scan state about every 1.5 seconds while a scan is active. The scan record, detected components, and selected component IDs are stored in PostgreSQL so separate Vercel functions can read the same state. Extension scans are unavailable in browser-local demo mode.
 
-If you lose the connection token, create a new one in Settings and reconnect. Creating a replacement token rotates the server-side token hash; disconnecting from the popup only clears the extension's local copy.
+If you lose the connection token in account-backed mode, create a new one in Settings and reconnect. Creating a replacement token rotates the server-side token hash; disconnecting from the popup only clears the extension's local copy.
 
 ## Deploy the website to Vercel
 
 The `vercel.json` at the repository root configures one Vercel service, `web`. The browser extension is not a web server; build and distribute it separately.
 
-1. Import `QuantumGlitch404/Shape-Shift` from GitHub.
+1. Import `QuantumGlitch404/Shape-Shift` from GitHub. No database or Clerk environment variables are needed for the default browser-local demo deployment.
 2. Keep the Vercel project root at the repository root. The config sets the service root to `apps/web`, selects Next.js, and routes all public paths to it. Do not set Vercel's project root to `apps/web`, or it will not read the root `vercel.json`.
-3. Create a PostgreSQL database in Neon. Use its pooled connection string for `DATABASE_URL`; a direct connection string for `DIRECT_URL` is recommended for migrations.
-4. Add the required Clerk and database variables in Vercel before the first build:
+3. To enable account-backed features instead of the demo, set `SHAPESHIFT_DATABASE_MODE=enabled` and add a PostgreSQL database plus the Clerk variables in Vercel:
    - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
    - `CLERK_SECRET_KEY`
    - `DATABASE_URL`
-   - `DIRECT_URL`
+   - `DIRECT_URL` is optional; a direct connection is recommended for migrations.
    - `ANTHROPIC_API_KEY` is optional.
-5. Use separate Neon branches and separate Vercel environment values for previews and production. Do not point preview builds at production data.
-6. Deploy, then confirm the build log shows Prisma migrations completing before the Next.js build.
-7. Add your production domain to Clerk's allowed domains/origins. If you also use the extension with the deployed site, add the exact HTTPS origin to `externally_connectable.matches` in `apps/extension/public/manifest.json`, rebuild the extension, and reload or republish it.
+4. If using account-backed mode, use separate Neon branches and Vercel environment values for previews and production.
+5. Deploy. The default demo build skips database migrations. Account-backed builds run migrations before `next build`.
+6. For account-backed mode, add your production domain to Clerk's allowed domains/origins. Extension scans also require the deployed origin in `externally_connectable.matches` and a rebuilt extension.
 
 The full checklist, smoke tests, and common deployment fixes are in [the Vercel deployment guide](./docs/DEPLOYMENT_VERCEL.md). The API routes, required environment variables, and system flow are documented in [the API reference](./docs/API_REFERENCE.md) and [system design](./docs/SYSTEM_DESIGN.md).
 
-The app now uses PostgreSQL. A legacy SQLite file, `apps/web/dev.db`, is still present in the repository but is not used by the app and is not imported by the PostgreSQL migrations. Do not use it as a production database or as a backup of current user data.
+Account-backed mode uses PostgreSQL. A legacy SQLite file, `apps/web/dev.db`, is still present in the repository but is not used by the app and is not imported by PostgreSQL migrations. Do not use it as a production database or as a backup of current user data.
 
 ## Configuration
 
 | Variable | Required | Used for |
 | --- | --- | --- |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | Clerk browser components |
-| `CLERK_SECRET_KEY` | Yes | Clerk server-side authentication |
-| `DATABASE_URL` | Yes | Pooled PostgreSQL connection used by the app |
-| `DIRECT_URL` | No | Optional direct PostgreSQL connection used for migrations; falls back to `DATABASE_URL` |
+| `SHAPESHIFT_DATABASE_MODE` | No | Set to `enabled` to opt into account-backed mode; otherwise the browser-local demo is used |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Account-backed mode | Clerk browser components |
+| `CLERK_SECRET_KEY` | Account-backed mode | Clerk server-side authentication |
+| `DATABASE_URL` | Account-backed mode | PostgreSQL connection used by the app |
+| `DIRECT_URL` | No | Optional direct PostgreSQL connection used for migrations |
 | `ANTHROPIC_API_KEY` | No | Optional suggestion generation; built-in options remain available without it |
 
 Use `apps/web/.env.example` as the variable-name reference. For Vercel, add values in **Project Settings → Environment Variables** rather than committing a local `.env` file.
@@ -133,14 +127,14 @@ pnpm --filter web exec next build
 pnpm --filter extension build
 ```
 
-`pnpm --filter web build` is the deployment build: it also applies pending database migrations, so it will fail if the PostgreSQL variables are missing or the database cannot be reached. The repository does not currently have an automated test suite or CI workflow.
+`pnpm --filter web build` selects browser-local demo mode unless `SHAPESHIFT_DATABASE_MODE=enabled`. In demo mode it skips database migrations. Account-backed mode requires a reachable PostgreSQL database. The repository does not currently have an automated test suite or CI workflow.
 
 ## Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
-| Build stops during Prisma setup | Confirm `DATABASE_URL` is set in the active Vercel environment and reaches PostgreSQL. If set, confirm `DIRECT_URL` points to the same database branch. |
-| Sign-in returns an error after deployment | Check the Clerk keys and add the deployed domain to Clerk's allowed domains/origins. |
+| Build stops during Prisma setup | For the no-database demo, ensure `SHAPESHIFT_DATABASE_MODE` is not set to `enabled`. Account-backed mode needs a valid `DATABASE_URL`. |
+| Sign-in is unavailable | The default demo has no accounts. Account-backed mode needs Clerk keys and an allowed deployed domain. |
 | The extension says it cannot reach the website | Check the exact site origin in `externally_connectable.matches`, then rebuild and reload the extension. |
 | Rules do not appear on a page | Confirm the extension is connected, enabled for that domain, and has permission to run on the site. |
 | External suggestions fail | Check `ANTHROPIC_API_KEY`; without it, the app uses built-in options. |

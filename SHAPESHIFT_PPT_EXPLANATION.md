@@ -36,11 +36,11 @@ The database keeps a hash of the connection token. The extension stores that has
 
 ## Hosting
 
-Import the repository root into Vercel. The root `vercel.json` routes public traffic to the `web` Next.js service in `apps/web`; the Chrome extension is built and distributed separately. Add Clerk keys and Neon `DATABASE_URL` before deploying. `DIRECT_URL` is optional but recommended for migrations.
+Import the repository root into Vercel. The root `vercel.json` routes public traffic to the `web` Next.js service in `apps/web`; the Chrome extension is built and distributed separately. The default browser-local demo needs no database or Clerk keys. Account-backed mode is optional and uses Clerk with Neon PostgreSQL.
 
 During a scan, the dashboard checks PostgreSQL for progress and selected elements. The state is stored in the database, so separate Vercel function instances can read it.
 
-The web package runs Prisma migrations as part of its deployment build. Preview deployments should use a separate Neon branch from Production. The legacy SQLite file is not imported.
+The default web deployment runs in browser-local demo mode and does not apply migrations. Account-backed deployments opt in with `SHAPESHIFT_DATABASE_MODE=enabled` and need PostgreSQL and Clerk configuration. The legacy SQLite file is not imported.
 
 For the exact environment-variable list, Clerk domain setup, extension origin, deployment checks, and recovery steps, see [the Vercel deployment guide](./docs/DEPLOYMENT_VERCEL.md). The route payloads are listed in [the API reference](./docs/API_REFERENCE.md).
 

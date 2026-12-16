@@ -5,6 +5,7 @@ import { MotionConfig } from "framer-motion";
 import { clerkAppearance } from "@/lib/clerk-appearance";
 import { ScrollMotion } from "@/components/ScrollMotion";
 import { PageTransition } from "@/components/PageTransition";
+import { isDemoMode } from "@/lib/demo-mode";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -32,22 +33,30 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const content = (
+    <MotionConfig reducedMotion="user">
+      <ScrollMotion />
+      <PageTransition>{children}</PageTransition>
+    </MotionConfig>
+  );
+
   return (
-    <ClerkProvider
-      appearance={clerkAppearance}
-      localization={{
-        signIn: { start: { title: "Sign in to Shape Shift" } },
-        signUp: { start: { title: "Create your Shape Shift account" } },
-      }}
-    >
-      <html lang="en">
-        <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
-          <MotionConfig reducedMotion="user">
-            <ScrollMotion />
-            <PageTransition>{children}</PageTransition>
-          </MotionConfig>
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="en">
+      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+        {isDemoMode() ? (
+          content
+        ) : (
+          <ClerkProvider
+            appearance={clerkAppearance}
+            localization={{
+              signIn: { start: { title: "Sign in to Shape Shift" } },
+              signUp: { start: { title: "Create your Shape Shift account" } },
+            }}
+          >
+            {content}
+          </ClerkProvider>
+        )}
+      </body>
+    </html>
   );
 }

@@ -4,9 +4,11 @@ import { UserButton } from "@clerk/nextjs"
 import { auth } from "@clerk/nextjs/server"
 import { clerkAppearance } from "@/lib/clerk-appearance"
 import { BrandLockup } from "@/components/layout/BrandLockup"
+import { isDemoMode } from "@/lib/demo-mode"
 
 export async function Navbar() {
-  const authObj = await auth()
+  const demoMode = isDemoMode()
+  const authObj = demoMode ? null : await auth()
   const userId = authObj?.userId
 
   return (
@@ -20,7 +22,11 @@ export async function Navbar() {
           <Link className="text-text-secondary text-sm hover:text-emerald-400 transition-colors duration-200" href="/docs">Docs</Link>
         </nav>
         <div className="flex gap-4 items-center">
-          {!userId ? (
+          {demoMode ? (
+            <Button variant="primary" size="sm" asChild>
+              <Link href="/dashboard">Open local demo</Link>
+            </Button>
+          ) : !userId ? (
             <>
               <Button variant="outline" size="sm" asChild>
                 <Link href="/sign-in">Sign In</Link>

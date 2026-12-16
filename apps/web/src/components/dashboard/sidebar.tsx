@@ -7,9 +7,11 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { SignOutButton } from "@clerk/nextjs"
 import { BrandLockup } from "@/components/layout/BrandLockup"
+import { isDemoMode } from "@/lib/demo-mode"
 
 export function Sidebar() {
   const pathname = usePathname()
+  const demoMode = isDemoMode()
 
   const links = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -83,17 +85,19 @@ export function Sidebar() {
               Docs
             </Link>
           </li>
-          <li>
-            <SignOutButton redirectUrl="/">
-              <button
-                type="button"
-                className="w-full flex items-center gap-3 text-text-secondary px-4 py-3 hover:text-red-500 transition-all text-left"
-              >
-                <LogOut className="w-4 h-4" />
-                Sign out
-              </button>
-            </SignOutButton>
-          </li>
+          {!demoMode && (
+            <li>
+              <SignOutButton redirectUrl="/">
+                <button
+                  type="button"
+                  className="w-full flex items-center gap-3 text-text-secondary px-4 py-3 hover:text-red-500 transition-all text-left"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Sign out
+                </button>
+              </SignOutButton>
+            </li>
+          )}
         </ul>
       </div>
     </nav>

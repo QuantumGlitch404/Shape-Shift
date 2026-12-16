@@ -4,9 +4,10 @@
 
 | System | Type | Purpose | Authentication | Criticality | Evidence |
 |---|---|---|---|---|---|
-| Clerk | Identity service | Website sign-in and account identity | Publishable and secret environment keys | High | `apps/web/src/middleware.ts`, `apps/web/src/app/layout.tsx` |
-| PostgreSQL / Neon | Relational database | Stores tokens, scans, transformations, and rules | `DATABASE_URL` required; `DIRECT_URL` optional for migrations | High | `apps/web/prisma/schema.prisma`, `apps/web/prisma.config.ts` |
-| Chrome extension APIs | Browser platform | Tabs, storage, messages, scripts, and page access | Browser extension permissions | High | `apps/extension/public/manifest.json` |
+| Clerk | Identity service | Sign-in for account-backed deployments | Publishable and secret environment keys | Optional in browser-local demo mode | `apps/web/src/middleware.ts`, `apps/web/src/app/layout.tsx` |
+| PostgreSQL / Neon | Relational database | Stores tokens, scans, transformations, and rules | `SHAPESHIFT_DATABASE_MODE=enabled` and `DATABASE_URL`; `DIRECT_URL` optional | Optional in browser-local demo mode | `apps/web/prisma/schema.prisma`, `apps/web/prisma.config.ts`, `apps/web/scripts/build.mjs` |
+| Browser local storage | Browser storage | Saves demo CSS rules in the current browser | Same-origin browser storage | Used by default demo mode | `apps/web/src/components/demo/demo-dashboard.tsx` |
+| Chrome extension APIs | Browser platform | Tabs, storage, messages, scripts, and page access | Browser extension permissions | Available in account-backed mode | `apps/extension/public/manifest.json` |
 | Anthropic | External HTTP API | Optional design suggestions | `ANTHROPIC_API_KEY` | Low; built-in fallback exists | `apps/web/src/lib/ai-generator.ts` |
 | Vercel | Hosting platform | Routes public traffic to the `web` Next.js service | Project environment settings | High for production hosting | `vercel.json`, `apps/web/package.json`, deployment guide |
 
@@ -21,6 +22,7 @@
 ## Secrets and configuration
 
 - Clerk and database credentials come from environment variables, not source constants.
+- Demo rules stay in the current browser and are not uploaded.
 - `apps/web/.env.example` contains placeholders only.
 - The extension receives a token hash; the database stores the hash rather than the raw token.
 - No automatic secret rotation service is configured. Creating a replacement token rotates the account's stored token hash.

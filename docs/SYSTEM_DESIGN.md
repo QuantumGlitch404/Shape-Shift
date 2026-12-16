@@ -1,20 +1,25 @@
 # System design
 
-Shape Shift has three parts: a Next.js website, a Chromium extension, and a shared TypeScript package. The website manages accounts and saved rules. The extension lets a person select parts of a page and applies saved CSS in that person's browser.
+Shape Shift has three parts: a Next.js website, a Chromium extension, and a shared TypeScript package. The default browser-local demo stores rules in local storage and does not use account or database services. Account-backed deployments use Clerk and PostgreSQL; the extension scanner uses that server API.
 
 The original site is not modified on its server. These changes affect only the browser with the extension installed.
+
+## Browser-local demo mode
+
+The build defaults to browser-local demo mode unless `SHAPESHIFT_DATABASE_MODE=enabled` is set. The demo dashboard stores CSS rules in the current browser's local storage. It has no login, cloud sync, extension scans, or database writes. Server API routes return HTTP 503 instead of trying to access PostgreSQL. Account-backed mode opts into the existing Clerk and PostgreSQL flows.
 
 ## System map
 
 ```mermaid
 flowchart LR
   person[Person] --> web[Next.js website]
-  web --> clerk[Clerk authentication]
+  web -->|account-backed mode| clerk[Clerk authentication]
   web --> routes[Next.js API routes]
   routes --> prisma[Prisma Client]
   prisma --> postgres[(PostgreSQL / Neon)]
-  web <-->|external extension messages| worker[Chrome service worker]
+  web <-->|account-backed mode| worker[Chrome service worker]
   worker -->|HTTP requests with token hash| routes
+  web -->|demo mode| storage[Browser local storage]
   worker --> content[Content script]
   content --> page[Open website tab]
   shared[Shared TypeScript contracts] -.-> web
@@ -116,7 +121,7 @@ The Prisma datasource is PostgreSQL. Neon is the hosted example:
 - `DATABASE_URL` is the pooled connection used by the app.
 - `DIRECT_URL` is the optional direct connection preferred by Prisma migrations. When it is unset, migrations use `DATABASE_URL`.
 
-The web build runs `prisma generate`, `prisma migrate deploy`, and `next build`. Vercel needs `DATABASE_URL` and a reachable PostgreSQL database; migrations prefer `DIRECT_URL` but fall back to `DATABASE_URL`. Preview deployments should use a separate Neon branch so preview migrations and test data cannot affect production.
+The web build runs `prisma generate` and `next build` in demo mode and skips migrations. Set `SHAPESHIFT_DATABASE_MODE=enabled` to opt into database mode, which also runs `prisma migrate deploy` and requires a valid, reachable PostgreSQL `DATABASE_URL`; migrations prefer `DIRECT_URL` but fall back to `DATABASE_URL`. Preview deployments should use a separate Neon branch so preview migrations and test data cannot affect production.
 
 The legacy SQLite file at `apps/web/dev.db` is not read by the application and is not imported by the PostgreSQL migrations.
 

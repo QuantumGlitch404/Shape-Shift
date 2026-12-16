@@ -1,81 +1,70 @@
 # Deploy the web app to Vercel
 
-This guide covers the Next.js website and API. The browser extension is built and distributed separately.
+This guide covers the Next.js website. By default, it deploys in browser-local demo mode and needs no database, Clerk account, or Vercel environment variables. Account-backed features are an optional deployment mode. The browser extension is built and distributed separately.
 
 ## Before importing
 
-Have these ready:
+For the default demo, you only need:
 
 - Access to the GitHub repository `QuantumGlitch404/Shape-Shift`.
-- A Clerk application with production credentials.
-- A PostgreSQL database. The steps below use Neon.
-- A domain for production, if you have one.
 
-Do not use the legacy SQLite file as the Vercel database. The active Prisma schema is PostgreSQL, and no migration imports data from SQLite.
+The demo stores rules in each user's browser. It has no sign-in, cloud sync, extension scans, or server API writes. To deploy those account-backed features, you need a Clerk application and PostgreSQL database.
 
-## 1. Create the production database
-
-1. Create a Neon project and a production branch.
-2. Copy the pooled connection string for the app's `DATABASE_URL`.
-3. Optionally copy the direct connection string for `DIRECT_URL`; it is recommended for migrations.
-4. Keep both values private. Do not put them in the repository or a screenshot.
-
-The application uses `DATABASE_URL` for normal Prisma queries. Prisma's deployment migration step prefers `DIRECT_URL` when it is set and falls back to `DATABASE_URL` when it is not. A direct Neon URL is recommended for migrations, especially when `DATABASE_URL` uses a pooler.
-
-## 2. Import the GitHub project
+## 1. Import and deploy the default demo
 
 1. In Vercel, choose **Add New → Project** and import `QuantumGlitch404/Shape-Shift`.
 2. Keep the Vercel project root at the repository root. The root `vercel.json` configures one service named `web`, rooted at `apps/web`, and routes all public paths (`/(.*)`) to it.
 3. Keep the detected pnpm install command and default Next.js output settings. The service framework is declared in `vercel.json`.
+4. Leave `SHAPESHIFT_DATABASE_MODE` unset and deploy. The build script generates Prisma Client but skips migrations and builds in browser-local demo mode.
 
 Do not set the Vercel project root to `apps/web`: that would exclude the root `vercel.json` and the workspace configuration. The Chrome extension is not an HTTP service and is not included as a Vercel service; build and distribute it separately.
 
 There are no Vercel service bindings. The website and its `/api/*` handlers are part of the same Next.js service. The extension sends API requests from the user's browser to the website origin, which is not a server-to-server Vercel service call. The `web` catch-all rewrite preserves paths so Next.js receives pages and `/api/*` routes as normal.
 
-The `apps/web` package defines this build sequence:
+The `apps/web` package runs `node scripts/build.mjs`. In demo mode it runs:
 
 ```text
-prisma generate && prisma migrate deploy && next build
+prisma generate && next build
 ```
 
-No separate output directory or static export is used. Do not replace the build with `next export`; the app has server-rendered pages and API routes.
+No separate output directory or static export is used. Do not replace the build with `next export`.
 
-## 3. Add environment variables
+## 2. Optional account-backed mode
 
-Add these in **Project Settings → Environment Variables** before deploying:
+To turn on accounts, cloud-stored scans, extension API calls, and shared rules, set `SHAPESHIFT_DATABASE_MODE=enabled` and configure these variables in Vercel:
 
 | Name | Environments | Value |
 | --- | --- | --- |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Production and Preview | Clerk publishable key for the matching environment |
-| `CLERK_SECRET_KEY` | Production and Preview | Matching Clerk secret key |
-| `DATABASE_URL` | Production and Preview | Pooled URL for that environment's Neon branch |
-| `DIRECT_URL` | Optional | Direct URL for the same Neon branch; migrations fall back to `DATABASE_URL` if omitted |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Account-backed mode | Clerk publishable key for the matching environment |
+| `CLERK_SECRET_KEY` | Account-backed mode | Matching Clerk secret key |
+| `DATABASE_URL` | Account-backed mode | PostgreSQL URL for that environment |
+| `DIRECT_URL` | Optional | Direct URL preferred for migrations |
 | `ANTHROPIC_API_KEY` | Optional | Set only if external suggestions are wanted |
 
-Use separate Clerk and Neon settings for Preview and Production. In particular, do not point Preview builds at the production database: each Preview build runs `prisma migrate deploy` against the database configured for that environment.
+`DATABASE_URL` must be a valid PostgreSQL connection. Use a pooled URL for application queries and set `DIRECT_URL` to a direct URL when available. Preview builds run database migrations; use a separate database branch from Production.
 
-The local variable names are listed in `apps/web/.env.example`. The example values are placeholders and must not be used for a real deployment.
+The local variable names are listed in `apps/web/.env.example`. Example values are placeholders and must not be used for a real deployment.
 
-## 4. Set up Clerk for the deployed domain
+### Set up Clerk
 
-In the Clerk dashboard, add the Vercel production domain (or your custom domain) to the application's allowed domains/origins. Use the same Clerk application and keys configured for that Vercel environment.
+In Clerk, add the Vercel production domain (or custom domain) to the application's allowed domains/origins. Use the same Clerk application and keys configured for that Vercel environment.
 
-After adding a custom domain, test both sign-in and sign-up from that domain. A successful Vercel build does not verify Clerk's external domain configuration.
+## 3. Verify deployment
 
-## 5. Deploy and check the build
+For demo mode, confirm the build log says it is building browser-local demo mode. Open the public pages and `/dashboard`, then add a rule and confirm it persists after refreshing in that browser.
 
-Start the deployment after the environment variables are saved. In the build log, confirm that:
+For account-backed mode, confirm the build log shows:
 
 1. Dependencies install using the repository lockfile.
 2. Prisma Client generation completes.
-3. Prisma migrations connect to the intended Neon branch and complete.
+3. Prisma migrations connect to the intended database branch and complete.
 4. `next build` completes without type or lint errors.
 
-The migration step can change the database schema. Back up production data before deploying schema changes. `migrate deploy` applies pending migrations; it does not migrate the legacy SQLite file or reverse migrations during rollback.
+The migration step can change the database schema. Back up production data before deploying schema changes. `migrate deploy` applies pending migrations; it does not import the legacy SQLite file or reverse migrations during rollback.
 
-## 6. Smoke-test the live website
+### Smoke-test account-backed mode
 
-After deployment:
+After an account-backed deployment:
 
 1. Open `/`, `/docs`, `/pricing`, `/gallery`, `/about`, `/contact`, and `/privacy`.
 2. Sign in and sign out. Verify the dashboard opens only after sign-in.
@@ -85,11 +74,11 @@ After deployment:
 6. If testing scans, use the production extension configuration and a page that is safe to scan.
 7. Check Vercel function logs for runtime or database errors.
 
-The API page at `/api` lists the application's endpoints. Their request shapes are in [the API reference](./API_REFERENCE.md).
+The API page at `/api` lists the application's endpoints. Their request shapes are in [the API reference](./API_REFERENCE.md). In demo mode, API write endpoints return HTTP 503 rather than attempting a database connection.
 
-## 7. Connect a production extension
+## 4. Connect a production extension
 
-The extension's `externally_connectable.matches` currently includes local development origins and `https://shapeshift.dev/*`. To connect it to your actual deployed site:
+Extension scans require account-backed mode. The extension's `externally_connectable.matches` currently includes local development origins and `https://shapeshift.dev/*`. To connect it to your deployed site:
 
 1. Add the exact production origin, for example `https://your-domain.example/*`, to `apps/extension/public/manifest.json`.
 2. Build the extension from the repository root:
@@ -107,6 +96,8 @@ Use a stable custom domain for production. Vercel preview URLs change and should
 
 ### Prisma fails before Next.js starts
 
+- For the browser-local demo, make sure `SHAPESHIFT_DATABASE_MODE` is not set to `enabled`.
+- Account-backed mode requires `SHAPESHIFT_DATABASE_MODE=enabled` and a valid PostgreSQL `DATABASE_URL`.
 - Check that `DATABASE_URL` is set for the selected Vercel environment and points to a reachable database.
 - If `DIRECT_URL` is set, confirm it points to the same Neon branch.
 - Use the pooled URL for `DATABASE_URL` and the direct URL for `DIRECT_URL` when available.
@@ -122,12 +113,14 @@ Use a stable custom domain for production. Vercel preview URLs change and should
 
 ### Sign-in fails on the production URL
 
+- Sign-in is unavailable in browser-local demo mode.
 - Check that the production Clerk keys belong to the configured Clerk application.
 - Add the production domain to Clerk's allowed domains/origins.
 - Check the browser console and Clerk dashboard for the callback or origin error.
 
 ### Website works, but the extension cannot connect
 
+- Extension API features are disabled in browser-local demo mode.
 - Check that the production origin is in `externally_connectable.matches`.
 - Rebuild and reload the extension after changing the manifest.
 - Confirm the extension is connected with a current token and that the browser granted its site permissions.
@@ -139,4 +132,4 @@ That is expected when `ANTHROPIC_API_KEY` is unset or when the external request 
 
 ## What this guide cannot verify
 
-A successful local production build does not prove that a live Neon database, Clerk production application, custom domain, or published extension is configured correctly. Those require the project owner's real accounts and credentials. This repository does not currently have an end-to-end deployment test or automated CI workflow.
+A successful demo build does not enable cloud accounts or extension scans. Those require the optional database-backed mode and real provider configuration. This repository does not currently have an end-to-end deployment test or automated CI workflow.

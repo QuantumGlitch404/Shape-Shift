@@ -4,6 +4,8 @@ This document describes behavior visible in the current code. It is not a securi
 
 ## What the app stores
 
+In browser-local demo mode, rules stay in the current browser's local storage. There is no account, cloud database, or extension API connection. Clearing that browser's site data removes the demo rules.
+
 PostgreSQL holds:
 
 - The account ID and SHA-256 hash for the extension connection token.
@@ -27,7 +29,7 @@ Creating a replacement token updates the account's stored hash, which invalidate
 - Scan and transformation queries include the account ID.
 - A scan or rule ID by itself is not intended to grant access.
 
-Keep the Clerk secret key and both PostgreSQL URLs in environment-variable settings. Never commit `.env` files or place secret values in client-side code.
+For account-backed mode, keep Clerk credentials and PostgreSQL URLs in environment-variable settings. Never commit `.env` files or place secret values in client-side code.
 
 ## Extension permissions
 
