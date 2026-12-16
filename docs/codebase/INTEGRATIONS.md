@@ -4,10 +4,10 @@
 
 | System | Type | Purpose | Authentication | Criticality | Evidence |
 |---|---|---|---|---|---|
-| Clerk | Identity service | Sign-in for account-backed deployments | Publishable and secret environment keys | Optional in browser-local demo mode | `apps/web/src/app/(dashboard)/layout.tsx`, `apps/web/src/app/layout.tsx` |
-| PostgreSQL / Neon | Relational database | Stores tokens, scans, transformations, and rules | `SHAPESHIFT_DATABASE_MODE=enabled` and `DATABASE_URL`; `DIRECT_URL` optional | Optional in browser-local demo mode | `apps/web/prisma/schema.prisma`, `apps/web/prisma.config.ts`, `apps/web/scripts/build.mjs` |
-| Browser local storage | Browser storage | Saves demo CSS rules in the current browser | Same-origin browser storage | Used by default demo mode | `apps/web/src/components/demo/demo-dashboard.tsx` |
-| Chrome extension APIs | Browser platform | Tabs, storage, messages, scripts, and page access | Browser extension permissions | Available in account-backed mode | `apps/extension/public/manifest.json` |
+| Clerk | Identity service | Sign-in and account identity | Publishable and secret environment keys | Required in full mode; optional in explicit demo mode | `apps/web/src/proxy.ts`, `apps/web/src/app/(dashboard)/layout.tsx` |
+| PostgreSQL | Relational database | Stores tokens, scans, transformations, and rules | `DATABASE_URL`; `DIRECT_URL` optional | Required in full mode; optional in explicit demo mode | `apps/web/prisma/schema.prisma`, `apps/web/prisma.config.ts`, `apps/web/scripts/build.mjs` |
+| Browser local storage | Browser storage | Saves demo CSS rules in the current browser | Same-origin browser storage | Used only when demo mode is explicitly selected | `apps/web/src/components/demo/demo-dashboard.tsx` |
+| Chrome extension APIs | Browser platform | Tabs, storage, messages, scripts, and page access | Browser extension permissions | Available in full mode | `apps/extension/public/manifest.json` |
 | Anthropic | External HTTP API | Optional design suggestions | `ANTHROPIC_API_KEY` | Low; built-in fallback exists | `apps/web/src/lib/ai-generator.ts` |
 | Vercel | Hosting platform | Routes public traffic to the `web` Next.js service | Project environment settings | High for production hosting | `vercel.json`, `apps/web/package.json`, deployment guide |
 
@@ -32,10 +32,11 @@
 - Anthropic requests have a built-in options fallback when the external service is missing or fails.
 - The app has no explicit timeout or general network retry policy for Anthropic requests.
 - Prisma/route failures are logged with `console.error`; there is no metrics or distributed tracing configuration in this repository.
-- Vercel build execution applies migrations before compiling Next.js. Preview should use a separate Neon branch from Production.
+- Vercel build execution applies migrations before compiling Next.js. Preview should use a separate database branch from Production.
 
 ## Evidence
 
+- `apps/web/src/proxy.ts`
 - `apps/web/src/app/layout.tsx`
 - `apps/web/next.config.mjs`
 - `apps/web/src/app/api/demo-disabled/[[...path]]/route.ts`

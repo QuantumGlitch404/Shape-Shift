@@ -13,9 +13,9 @@ Start with the [root README](../README.md) for setup and deployment steps.
 | [Codebase structure](./codebase/STRUCTURE.md) | Where to find each part of the project |
 | [Technology stack](./codebase/STACK.md) | Frameworks, tools, and environment variables |
 | [Coding conventions](./codebase/CONVENTIONS.md) | Naming, formatting, and error handling |
-| [Integrations](./codebase/INTEGRATIONS.md) | Clerk, Neon, Chrome APIs, and optional AI suggestions |
+| [Integrations](./codebase/INTEGRATIONS.md) | Clerk, PostgreSQL, Chrome APIs, and optional AI suggestions |
 | [Testing](./codebase/TESTING.md) | Checks available in the repository |
 | [Known concerns](./codebase/CONCERNS.md) | Limits to consider before production use |
 | [Project overview](../SHAPESHIFT_PPT_EXPLANATION.md) | A plain-language explanation for a presentation |
 
-These notes describe the code in this repository. They do not configure Clerk, Neon, Vercel, or the browser extension for you. The project owner still needs to set those accounts up and run the live deployment checks.
+These notes describe the code in this repository. They do not configure Clerk, PostgreSQL, Vercel, or the browser extension for you. The project owner still needs to set those accounts up and run the live deployment checks.

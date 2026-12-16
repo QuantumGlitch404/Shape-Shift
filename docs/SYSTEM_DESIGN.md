@@ -1,23 +1,23 @@
 # System design
 
-Shape Shift has three parts: a Next.js website, a Chromium extension, and a shared TypeScript package. The default browser-local demo stores rules in local storage and does not use account or database services. Account-backed deployments use Clerk and PostgreSQL; the extension scanner uses that server API.
+Shape Shift has three parts: a Next.js website, a Chromium extension, and a shared TypeScript package. The full app uses Clerk and PostgreSQL; the extension scanner uses the website's API. A browser-local demo is available only when explicitly selected.
 
 The original site is not modified on its server. These changes affect only the browser with the extension installed.
 
-## Browser-local demo mode
+## Explicit browser-local demo mode
 
-The build defaults to browser-local demo mode unless `SHAPESHIFT_DATABASE_MODE=enabled` is set. The demo dashboard stores CSS rules in the current browser's local storage. It has no login, cloud sync, extension scans, or database writes. Server API routes return HTTP 503 instead of trying to access PostgreSQL. Account-backed mode opts into the existing Clerk and PostgreSQL flows.
+Set `SHAPESHIFT_DATABASE_MODE=demo` to build the local-only demo. It stores CSS rules in the current browser's local storage and has no login, cloud sync, extension scans, or database writes. API routes return HTTP 503. Full mode is the default and requires Clerk keys and a PostgreSQL `DATABASE_URL`.
 
 ## System map
 
 ```mermaid
 flowchart LR
   person[Person] --> web[Next.js website]
-  web -->|account-backed mode| clerk[Clerk authentication]
+  web -->|full mode| clerk[Clerk authentication]
   web --> routes[Next.js API routes]
   routes --> prisma[Prisma Client]
-  prisma --> postgres[(PostgreSQL / Neon)]
-  web <-->|account-backed mode| worker[Chrome service worker]
+  prisma --> postgres[(PostgreSQL)]
+  web <-->|full mode| worker[Chrome service worker]
   worker -->|HTTP requests with token hash| routes
   web -->|demo mode| storage[Browser local storage]
   worker --> content[Content script]
@@ -116,12 +116,12 @@ The API is an internal application API, not a versioned public service. See [the
 
 ## Database and Vercel
 
-The Prisma datasource is PostgreSQL. Neon is the hosted example:
+The Prisma datasource is PostgreSQL:
 
 - `DATABASE_URL` is the pooled connection used by the app.
 - `DIRECT_URL` is the optional direct connection preferred by Prisma migrations. When it is unset, migrations use `DATABASE_URL`.
 
-The web build runs `prisma generate` and `next build` in demo mode and skips migrations. Set `SHAPESHIFT_DATABASE_MODE=enabled` to opt into database mode, which also runs `prisma migrate deploy` and requires a valid, reachable PostgreSQL `DATABASE_URL`; migrations prefer `DIRECT_URL` but fall back to `DATABASE_URL`. Preview deployments should use a separate Neon branch so preview migrations and test data cannot affect production.
+The web build runs `prisma generate`, `prisma migrate deploy`, and `next build` by default. It requires a valid, reachable PostgreSQL `DATABASE_URL` and Clerk keys; migrations prefer `DIRECT_URL` but fall back to `DATABASE_URL`. Set `SHAPESHIFT_DATABASE_MODE=demo` only to intentionally skip migrations and build the local-only demo. Preview deployments should use a separate database or provider branch so preview migrations and test data cannot affect production.
 
 The legacy SQLite file at `apps/web/dev.db` is not read by the application and is not imported by the PostgreSQL migrations.
 

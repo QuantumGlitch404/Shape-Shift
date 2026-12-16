@@ -3,7 +3,8 @@ import { DemoDashboard } from "@/components/demo/demo-dashboard";
 export default async function DemoPage({
   params,
 }: {
-  params: { section?: string[] };
+  params: Promise<{ section?: string[] }>;
 }) {
-  return <DemoDashboard section={params.section?.join("/") ?? "dashboard"} />;
+  const { section } = await params;
+  return <DemoDashboard section={section?.join("/") ?? "dashboard"} />;
 }

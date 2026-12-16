@@ -4,7 +4,7 @@ This document describes behavior visible in the current code. It is not a securi
 
 ## What the app stores
 
-In browser-local demo mode, rules stay in the current browser's local storage. There is no account, cloud database, or extension API connection. Clearing that browser's site data removes the demo rules.
+When `SHAPESHIFT_DATABASE_MODE=demo` is explicitly selected, rules stay in the current browser's local storage. There is no account, cloud database, or extension API connection. Clearing that browser's site data removes the demo rules.
 
 PostgreSQL holds:
 
@@ -47,7 +47,7 @@ When `ANTHROPIC_API_KEY` is configured and a user requests suggestions, the serv
 
 The active Prisma schema uses PostgreSQL. The legacy `apps/web/dev.db` SQLite file is not read by the application, and PostgreSQL migrations do not import it. Do not use that file as a production backup.
 
-Use separate Neon branches and separate environment variables for Preview and Production. Vercel runs migrations as part of the web build, so a Preview deployment must not use the production database URL.
+Use separate PostgreSQL databases or provider branches and separate environment variables for Preview and Production. Vercel runs migrations as part of the web build, so a Preview deployment must not use the production database URL.
 
 ## Known gaps
 

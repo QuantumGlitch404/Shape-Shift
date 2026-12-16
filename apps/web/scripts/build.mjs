@@ -1,4 +1,7 @@
 import { spawnSync } from "node:child_process";
+import { loadEnvConfig } from "@next/env";
+
+loadEnvConfig(process.cwd());
 
 function isPostgresUrl(value) {
   if (!value) return false;
@@ -25,21 +28,37 @@ function run(args) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-const databaseMode = process.env["SHAPESHIFT_DATABASE_MODE"] === "enabled";
-if (databaseMode && !isPostgresUrl(process.env["DATABASE_URL"])) {
-  throw new Error(
-    "Database mode is enabled, but DATABASE_URL is not a valid PostgreSQL connection string.",
-  );
+const configuredMode = process.env["SHAPESHIFT_DATABASE_MODE"] ?? "enabled";
+if (configuredMode !== "enabled" && configuredMode !== "demo") {
+  throw new Error('SHAPESHIFT_DATABASE_MODE must be "enabled" or "demo".');
 }
 
-const demoMode = !databaseMode;
+const demoMode = configuredMode === "demo";
+if (!demoMode) {
+  if (!isPostgresUrl(process.env["DATABASE_URL"])) {
+    throw new Error(
+      "Full mode requires DATABASE_URL to be a valid PostgreSQL connection string.",
+    );
+  }
+
+  const missingClerkKeys = [
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY",
+  ].filter((key) => !process.env[key]);
+  if (missingClerkKeys.length > 0) {
+    throw new Error(
+      `Full mode requires these Clerk environment variables: ${missingClerkKeys.join(", ")}.`,
+    );
+  }
+}
+
 process.env["NEXT_PUBLIC_DEMO_MODE"] = demoMode ? "true" : "false";
 
 run(["exec", "prisma", "generate"]);
 
 if (demoMode) {
   console.log(
-    "Building browser-local demo mode; database migrations are skipped.",
+    "Building the explicitly requested browser-local demo; database migrations are skipped.",
   );
 } else {
   run(["exec", "prisma", "migrate", "deploy"]);

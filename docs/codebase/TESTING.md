@@ -23,7 +23,7 @@ The `next build` command checks the web app without applying database migrations
 pnpm --filter web build
 ```
 
-By default it runs Prisma Client generation and `next build` in browser-local demo mode without a database. Set `SHAPESHIFT_DATABASE_MODE=enabled` to include `prisma migrate deploy`; that mode requires a reachable PostgreSQL `DATABASE_URL`. `DIRECT_URL` is optional. The demo build was verified with database and Clerk variables unset.
+By default it runs Prisma Client generation, `prisma migrate deploy`, and `next build` for the full app. It requires a reachable PostgreSQL `DATABASE_URL` and Clerk keys. `DIRECT_URL` is optional. Set `SHAPESHIFT_DATABASE_MODE=demo` to intentionally skip migrations and build the local-only demo.
 
 The extension's Vite build passes, but a separate `pnpm --filter extension exec tsc --noEmit` check currently fails. The Chrome global types are not picked up by the default TypeScript invocation, and additional strict diagnostics remain even when Chrome types are explicitly included. The Vite build transpiles the extension but does not run that TypeScript check.
 
@@ -35,7 +35,7 @@ There are no test directories, test files, test naming rules, or coverage report
 |---|---|---|
 | Unit | None | Transformation generation and helper functions |
 | Integration | None | Clerk-authenticated API routes and Prisma/PostgreSQL queries |
-| End-to-end | None | Demo rule create/toggle/delete; account-backed sign-in, extension connection, scan, selection, and rule sync |
+| End-to-end | None | Full sign-in, extension connection, scan, selection, and rule sync; explicit demo rule create/toggle/delete |
 
 No mocking or test-isolation pattern has been established.
 
@@ -69,7 +69,7 @@ No mocking or test-isolation pattern has been established.
 
 ## Manual deployment checks
 
-After a demo deployment, test public pages, `/dashboard`, local rule create/toggle/delete, and persistence after refresh. In account-backed mode, also test sign-in, database-backed routes, and extension connection. The step-by-step list is in [the Vercel guide](../DEPLOYMENT_VERCEL.md).
+After deployment, test sign-in, database-backed routes, extension connection, scan, selection, and rule sync. If demo mode is explicitly selected, test local rule create/toggle/delete and persistence after refresh. The step-by-step list is in [the Vercel guide](../DEPLOYMENT_VERCEL.md).
 
 ## Evidence
 

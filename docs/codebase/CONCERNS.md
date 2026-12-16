@@ -47,8 +47,8 @@ The recorded Git history has only two commits, so the scan's high-churn list is 
 
 ## Before a public launch
 
-- Set production Clerk keys and Neon connection strings in Vercel.
-- Use a separate Neon branch for previews.
+- Set production Clerk keys and PostgreSQL connection strings in Vercel.
+- Use a separate PostgreSQL database or provider branch for previews.
 - Add the deployed site origin to the extension manifest and rebuild the extension.
 - Review data retention and privacy details for the actual hosting setup.
 - Back up production data before applying a schema migration.
