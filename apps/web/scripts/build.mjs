@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { loadEnvConfig } from "@next/env";
+import nextEnv from "@next/env";
 
-loadEnvConfig(process.cwd());
+nextEnv.loadEnvConfig(process.cwd());
 
 function isPostgresUrl(value) {
   if (!value) return false;

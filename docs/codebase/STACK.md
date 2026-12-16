@@ -5,11 +5,11 @@
 | Area | Value | Evidence |
 |---|---|---|
 | Primary language | TypeScript and TSX, with a small amount of JavaScript | `apps/web/src/`, `apps/extension/src/` |
-| Web runtime and framework | Next.js 16.5.2 on Node.js 20.9 or newer | `apps/web/package.json` |
+| Web runtime and framework | Next.js 16.5.2 on Node.js 22.x | `apps/web/package.json` |
 | Extension build | Vite 5 with React and TypeScript | `apps/extension/package.json`, `apps/extension/vite.config.ts` |
 | Package manager | pnpm 9.1.1 | Root `package.json` |
 | Workspace/build system | pnpm workspaces and Turborepo | `pnpm-workspace.yaml`, `turbo.json` |
-| Node.js pin | None checked in | No `.nvmrc` or `engines.node` entry is present |
+| Node.js pin | `22.x` | `apps/web/package.json` |
 
 ## Main tools
 
@@ -25,7 +25,7 @@
 | Web motion | Framer Motion and CSS transitions |
 | Optional suggestions | Anthropic API, with 35 built-in options as a fallback |
 
-The repository uses pnpm 9.1.1 and Turborepo. It does not pin a Node.js version; choose a release supported by the installed Next.js and Prisma versions and use the same release in local checks and Vercel.
+The repository uses pnpm 9.1.1 and Turborepo. The web package pins Node.js to `22.x` for local checks and Vercel builds.
 
 ## Important dependencies
 

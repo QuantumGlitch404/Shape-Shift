@@ -17,7 +17,7 @@ The repository is a pnpm workspace managed with Turborepo. The website uses Next
 
 ## Requirements
 
-- Node.js 20.9 or newer.
+- Node.js 22.x (the web package pins this version for deployment consistency).
 - pnpm 9.1.1 (the version recorded in the root `package.json`).
 - A PostgreSQL database and Clerk application are required for the full website.
 - The browser-local demo is only for development without those services.
