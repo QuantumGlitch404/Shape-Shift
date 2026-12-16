@@ -1,6 +1,6 @@
 # Deploy the web app to Vercel
 
-This guide covers the Next.js website. By default, it deploys in browser-local demo mode and needs no database, Clerk account, or Vercel environment variables. Account-backed features are an optional deployment mode. The browser extension is built and distributed separately.
+This guide covers the Next.js website. The current Vercel Services setup deploys browser-local demo mode and needs no database, Clerk account, or Vercel environment variables. Account-backed features are not supported by this Services configuration because Vercel Services rejects the Edge middleware used by the Clerk flow. The browser extension is built and distributed separately.
 
 ## Before importing
 
@@ -19,7 +19,7 @@ The demo stores rules in each user's browser. It has no sign-in, cloud sync, ext
 
 Do not set the Vercel project root to `apps/web`: that would exclude the root `vercel.json` and the workspace configuration. The Chrome extension is not an HTTP service and is not included as a Vercel service; build and distribute it separately.
 
-There are no Vercel service bindings. The website and its `/api/*` handlers are part of the same Next.js service. The extension sends API requests from the user's browser to the website origin, which is not a server-to-server Vercel service call. The `web` catch-all rewrite preserves paths so Next.js receives pages and `/api/*` routes as normal.
+There are no Vercel service bindings. The website and its `/api/*` handlers are part of the same Next.js service. The extension sends API requests from the user's browser to the website origin, which is not a server-to-server Vercel service call. The `web` catch-all rewrite preserves paths so Next.js receives pages and `/api/*` routes as normal. Demo page routing uses Next.js rewrites, and API requests receive a Node.js HTTP 503 response; this avoids emitting an unsupported Edge middleware function.
 
 The `apps/web` package runs `node scripts/build.mjs`. In demo mode it runs:
 
@@ -29,9 +29,9 @@ prisma generate && next build
 
 No separate output directory or static export is used. Do not replace the build with `next export`.
 
-## 2. Optional account-backed mode
+## 2. Account-backed mode (not supported by this Vercel Services setup)
 
-To turn on accounts, cloud-stored scans, extension API calls, and shared rules, set `SHAPESHIFT_DATABASE_MODE=enabled` and configure these variables in Vercel:
+The existing Clerk and PostgreSQL code is not deployable through this Vercel Services configuration. Do not set `SHAPESHIFT_DATABASE_MODE=enabled` for this project. A separate hosting configuration that supports Clerk middleware is required before using the environment-variable setup below.
 
 | Name | Environments | Value |
 | --- | --- | --- |

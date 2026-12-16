@@ -2,7 +2,7 @@
 
 Shape Shift is a website and Chromium extension for changing how a website looks in your own browser. Pick an element, choose a visual change, and save it for that site. The extension applies your rules when you visit the site again; it does not change the page for other people.
 
-The project is still a prototype. By default, the website runs in a browser-local demo mode and does not need a database or account provider. Database-backed accounts and extension scans require the optional production setup described below.
+The project is still a prototype. By default, the website runs in a browser-local demo mode and does not need a database or account provider. The current Vercel Services setup is demo-only; account-backed features need a different deployment configuration that supports Clerk middleware.
 
 ## What is in the repository
 
@@ -89,15 +89,9 @@ The `vercel.json` at the repository root configures one Vercel service, `web`. T
 
 1. Import `QuantumGlitch404/Shape-Shift` from GitHub. No database or Clerk environment variables are needed for the default browser-local demo deployment.
 2. Keep the Vercel project root at the repository root. The config sets the service root to `apps/web`, selects Next.js, and routes all public paths to it. Do not set Vercel's project root to `apps/web`, or it will not read the root `vercel.json`.
-3. To enable account-backed features instead of the demo, set `SHAPESHIFT_DATABASE_MODE=enabled` and add a PostgreSQL database plus the Clerk variables in Vercel:
-   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
-   - `CLERK_SECRET_KEY`
-   - `DATABASE_URL`
-   - `DIRECT_URL` is optional; a direct connection is recommended for migrations.
-   - `ANTHROPIC_API_KEY` is optional.
-4. If using account-backed mode, use separate Neon branches and Vercel environment values for previews and production.
-5. Deploy. The default demo build skips database migrations. Account-backed builds run migrations before `next build`.
-6. For account-backed mode, add your production domain to Clerk's allowed domains/origins. Extension scans also require the deployed origin in `externally_connectable.matches` and a rebuilt extension.
+3. Deploy. The default demo build skips database migrations and requires no environment variables.
+
+The current Vercel Services setup does not support the Edge middleware required by the existing Clerk account flow. Do not enable `SHAPESHIFT_DATABASE_MODE` for this Vercel project. Account-backed deployment needs a separate hosting configuration that supports Clerk middleware, plus PostgreSQL and Clerk credentials.
 
 The full checklist, smoke tests, and common deployment fixes are in [the Vercel deployment guide](./docs/DEPLOYMENT_VERCEL.md). The API routes, required environment variables, and system flow are documented in [the API reference](./docs/API_REFERENCE.md) and [system design](./docs/SYSTEM_DESIGN.md).
 

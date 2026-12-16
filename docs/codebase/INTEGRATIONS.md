@@ -4,7 +4,7 @@
 
 | System | Type | Purpose | Authentication | Criticality | Evidence |
 |---|---|---|---|---|---|
-| Clerk | Identity service | Sign-in for account-backed deployments | Publishable and secret environment keys | Optional in browser-local demo mode | `apps/web/src/middleware.ts`, `apps/web/src/app/layout.tsx` |
+| Clerk | Identity service | Sign-in for account-backed deployments | Publishable and secret environment keys | Optional in browser-local demo mode | `apps/web/src/app/(dashboard)/layout.tsx`, `apps/web/src/app/layout.tsx` |
 | PostgreSQL / Neon | Relational database | Stores tokens, scans, transformations, and rules | `SHAPESHIFT_DATABASE_MODE=enabled` and `DATABASE_URL`; `DIRECT_URL` optional | Optional in browser-local demo mode | `apps/web/prisma/schema.prisma`, `apps/web/prisma.config.ts`, `apps/web/scripts/build.mjs` |
 | Browser local storage | Browser storage | Saves demo CSS rules in the current browser | Same-origin browser storage | Used by default demo mode | `apps/web/src/components/demo/demo-dashboard.tsx` |
 | Chrome extension APIs | Browser platform | Tabs, storage, messages, scripts, and page access | Browser extension permissions | Available in account-backed mode | `apps/extension/public/manifest.json` |
@@ -37,7 +37,8 @@
 ## Evidence
 
 - `apps/web/src/app/layout.tsx`
-- `apps/web/src/middleware.ts`
+- `apps/web/next.config.mjs`
+- `apps/web/src/app/api/demo-disabled/[[...path]]/route.ts`
 - `apps/web/prisma/schema.prisma`
 - `apps/web/prisma.config.ts`
 - `apps/web/src/lib/auth-helper.ts`
