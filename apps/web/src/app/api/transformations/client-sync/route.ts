@@ -1,14 +1,14 @@
 export const dynamic = 'force-dynamic'
 import { NextResponse } from "next/server"
-import { validateToken } from "@/lib/auth-helper"
+import { getTokenUserId } from "@/lib/auth-helper"
 import { db } from "@/lib/db"
 
 export async function GET(req: Request) {
   try {
     const authHeader = req.headers.get("Authorization")
-    const isTokenValid = await validateToken(authHeader)
+    const userId = await getTokenUserId(authHeader)
 
-    if (!isTokenValid) {
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized extension" }, { status: 401 })
     }
 
@@ -20,7 +20,7 @@ export async function GET(req: Request) {
     }
 
     const transformation = await db.transformation.findUnique({
-      where: { domain },
+      where: { userId_domain: { userId, domain } },
       include: { rules: true },
     })
 
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
       let appliedOp = {}
       try {
         appliedOp = JSON.parse(rule.appliedOp)
-      } catch (err) {
+      } catch {
         console.warn(`Failed to parse appliedOp for rule ${rule.id}:`, rule.appliedOp)
       }
       return {

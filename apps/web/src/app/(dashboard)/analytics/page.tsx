@@ -1,16 +1,13 @@
-import { Topbar } from "@/components/dashboard/topbar"
-import { BarChart2, TrendingUp, Zap, Globe, Activity } from "lucide-react"
-import { db } from "@/lib/db"
+import Link from "next/link"
 import { auth } from "@clerk/nextjs/server"
 import { redirect } from "next/navigation"
+import { Activity, ArrowUpRight, Globe2, Layers3, ListChecks } from "lucide-react"
+import { Topbar } from "@/components/dashboard/topbar"
+import { db } from "@/lib/db"
 
 export default async function AnalyticsPage() {
-  const authObj = await auth()
-  const userId = authObj?.userId
-
-  if (!userId) {
-    redirect("/sign-in")
-  }
+  const { userId } = await auth()
+  if (!userId) redirect("/sign-in")
 
   const transformations = await db.transformation.findMany({
     where: { userId },
@@ -18,144 +15,120 @@ export default async function AnalyticsPage() {
     orderBy: { updatedAt: "desc" },
   })
 
-  const totalRules = transformations.reduce((acc, t) => acc + t.rules.length, 0)
-  const activeDomains = transformations.filter(t => t.enabled).length
-  const totalDomains = transformations.length
+  const activeSites = transformations.filter((transformation) => transformation.enabled).length
+  const totalRules = transformations.reduce((count, transformation) => count + transformation.rules.length, 0)
+  const activity = transformations.flatMap((transformation) => [
+    {
+      id: `site-${transformation.id}`,
+      timestamp: transformation.updatedAt,
+      domain: transformation.domain,
+      label: transformation.enabled ? "Site rules are active" : "Site rules are paused",
+    },
+    ...transformation.rules.map((rule) => ({
+      id: rule.id,
+      timestamp: rule.updatedAt,
+      domain: transformation.domain,
+      label: `Updated ${rule.componentType} · ${rule.componentSelector}`,
+    })),
+  ]).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()).slice(0, 10)
 
   const stats = [
-    { label: "Total Transformations", value: String(totalDomains), icon: Zap, delta: totalDomains > 0 ? `${activeDomains} active` : null },
-    { label: "Active Domains", value: String(activeDomains), icon: Globe, delta: totalDomains > 0 ? `of ${totalDomains} total` : null },
-    { label: "Components Modified", value: String(totalRules), icon: BarChart2, delta: totalRules > 0 ? `across ${totalDomains} sites` : null },
-    { label: "Uptime Rate", value: "99.9%", icon: TrendingUp, delta: "+0.1%" },
+    { label: "Configured sites", value: transformations.length, icon: Globe2 },
+    { label: "Active sites", value: activeSites, icon: Activity },
+    { label: "Saved rules", value: totalRules, icon: ListChecks },
+    { label: "Paused sites", value: transformations.length - activeSites, icon: Layers3 },
   ]
-
-  // Build recent activity from actual transformation data
-  const recentActivity = transformations.length > 0
-    ? transformations.slice(0, 8).flatMap(t => [
-        {
-          time: t.updatedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }),
-          action: t.enabled
-            ? `Applied ${t.rules.length} rule(s) to DOM`
-            : `Transformation paused by user`,
-          domain: t.domain,
-          type: t.enabled ? "success" : "warn",
-        },
-        ...t.rules.slice(0, 2).map(r => ({
-          time: r.updatedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }),
-          action: `Modified component: ${r.componentType} (${r.componentSelector.length > 30 ? r.componentSelector.slice(0, 30) + "…" : r.componentSelector})`,
-          domain: t.domain,
-          type: "info" as const,
-        }))
-      ])
-    : [{ time: "—", action: "No recent activity. Start a scan to see data here.", domain: "", type: "info" as const }]
-
-  // Per-domain breakdown
-  const domainBreakdown = transformations.map(t => ({
-    domain: t.domain,
-    ruleCount: t.rules.length,
-    enabled: t.enabled,
-    lastUpdated: t.updatedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-    componentTypes: t.rules.map(r => r.componentType).filter((v, i, a) => a.indexOf(v) === i),
-  }))
+  const maxRules = Math.max(1, ...transformations.map((transformation) => transformation.rules.length))
 
   return (
     <div className="flex flex-col">
-      <Topbar title="Analytics Overview" subtitle="METRICS_MONITOR" />
+      <Topbar title="Analytics" subtitle="A snapshot of your saved rules" />
+      <p className="mb-7 max-w-2xl text-sm leading-relaxed text-text-secondary">
+        A snapshot of the transformations saved to your account. Counts update when you create, change, or pause a site rule.
+      </p>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {stats.map((stat) => {
-          const Icon = stat.icon
-          return (
-            <div
-              key={stat.label}
-              className="bg-surface border border-surface-border rounded p-5 flex flex-col gap-3"
-            >
-              <div className="flex justify-between items-center">
-                <span className="font-mono text-[10px] text-text-tertiary uppercase">{stat.label}</span>
-                <Icon className="w-4 h-4 text-text-secondary" />
-              </div>
-              <div className="flex items-end gap-2">
-                <span className="font-mono text-2xl font-bold text-text-primary">{stat.value}</span>
-                {stat.delta && (
-                  <span className="font-mono text-[10px] text-emerald-500 mb-1">{stat.delta}</span>
-                )}
-              </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map(({ label, value, icon: Icon }) => (
+          <article key={label} className="rounded-xl border border-surface-border bg-surface p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-text-tertiary">{label}</span>
+              <Icon className="h-4 w-4 text-emerald-400" />
             </div>
-          )
-        })}
+            <p className="mt-4 text-3xl font-semibold text-text-primary">{value}</p>
+          </article>
+        ))}
       </div>
 
-      {/* Domain Breakdown */}
-      {domainBreakdown.length > 0 && (
-        <section className="bg-surface border border-surface-border rounded overflow-hidden mb-8">
-          <div className="px-6 py-4 border-b border-surface-border flex items-center gap-2">
-            <Activity className="w-4 h-4 text-emerald-500" />
-            <h3 className="font-mono text-sm font-bold text-text-primary uppercase">Per-Domain Breakdown</h3>
-          </div>
-          <div className="divide-y divide-surface-border">
-            {domainBreakdown.map((d) => (
-              <div key={d.domain} className="px-6 py-4 grid grid-cols-12 gap-4 items-center">
-                <div className="col-span-3 flex items-center gap-3">
-                  <div className="w-8 h-8 flex items-center justify-center border border-surface-border bg-black shrink-0 rounded">
-                    <Globe className="w-4 h-4 text-text-secondary" />
-                  </div>
-                  <div className="overflow-hidden">
-                    <p className="font-mono text-xs font-semibold text-text-primary truncate">{d.domain}</p>
-                    <p className="font-mono text-[10px] text-text-tertiary">{d.lastUpdated}</p>
-                  </div>
-                </div>
-                <div className="col-span-4 flex flex-wrap gap-1.5">
-                  {d.componentTypes.map((ct, i) => (
-                    <span key={i} className="px-2 py-0.5 bg-background border border-surface-border font-mono text-[9px] text-text-secondary rounded">
-                      {ct}
-                    </span>
-                  ))}
-                </div>
-                <div className="col-span-2 text-center">
-                  <span className="font-mono text-xs text-text-primary font-bold">{d.ruleCount}</span>
-                  <span className="font-mono text-[10px] text-text-tertiary ml-1">rules</span>
-                </div>
-                <div className="col-span-3 flex justify-end">
-                  <span className={`font-mono text-[10px] px-2 py-0.5 border rounded uppercase font-bold ${
-                    d.enabled 
-                      ? "text-emerald-500 border-emerald-500/30 bg-emerald-500/5" 
-                      : "text-yellow-500 border-yellow-500/30 bg-yellow-500/5"
-                  }`}>
-                    {d.enabled ? "Active" : "Paused"}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+      {transformations.length === 0 ? (
+        <section className="mt-8 rounded-xl border border-dashed border-surface-border p-8 text-center">
+          <h2 className="text-base font-medium text-text-primary">Your activity starts here.</h2>
+          <p className="mt-2 text-sm text-text-secondary">Start a scan and this page will keep track of the rules you save.</p>
+          <Link href="/transformations/new" className="mt-5 inline-flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300">
+            Start a scan <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </section>
-      )}
-
-      {/* Recent Activity */}
-      <section className="bg-surface border border-surface-border rounded overflow-hidden">
-        <div className="px-6 py-4 border-b border-surface-border">
-          <h3 className="font-mono text-sm font-bold text-text-primary uppercase">Recent Activity Log</h3>
-        </div>
-        <div className="divide-y divide-[#1a1a1a]">
-          {recentActivity.slice(0, 12).map((item, idx) => (
-            <div key={idx} className="px-6 py-4 flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <span className="font-mono text-[10px] text-text-tertiary w-20 shrink-0">{item.time}</span>
-                <span className={`font-mono text-xs ${
-                  item.type === "success" ? "text-emerald-500" 
-                    : item.type === "warn" ? "text-yellow-500" 
-                    : "text-text-secondary"
-                }`}>
-                  {item.action}
-                </span>
-              </div>
-              {item.domain && (
-                <span className="font-mono text-[10px] text-emerald-500 shrink-0">{item.domain}</span>
-              )}
+      ) : (
+        <div className="mt-8 grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+          <section className="overflow-hidden rounded-xl border border-surface-border bg-surface">
+            <div className="border-b border-surface-border px-5 py-4">
+              <h2 className="text-sm font-medium text-text-primary">Rules by site</h2>
+              <p className="mt-1 text-xs text-text-tertiary">Saved rule count for each configured domain.</p>
             </div>
-          ))}
+            <div className="divide-y divide-surface-border">
+              {transformations.map((transformation) => {
+                const width = `${Math.max(4, (transformation.rules.length / maxRules) * 100)}%`
+                return (
+                  <div key={transformation.id} className="px-5 py-4">
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="truncate text-sm text-text-primary">{transformation.domain}</span>
+                      <span className="shrink-0 text-xs text-text-secondary">
+                        {transformation.rules.length} {transformation.rules.length === 1 ? "rule" : "rules"}
+                      </span>
+                    </div>
+                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-background">
+                      <div
+                        className={`h-full rounded-full transition-[width] duration-500 ${transformation.enabled ? "bg-emerald-400" : "bg-text-tertiary"}`}
+                        style={{ width }}
+                      />
+                    </div>
+                    <p className="mt-2 text-[10px] uppercase tracking-wider text-text-tertiary">
+                      {transformation.enabled ? "Active" : "Paused"} · Updated{" "}
+                      {transformation.updatedAt.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                    </p>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+
+          <section className="overflow-hidden rounded-xl border border-surface-border bg-surface">
+            <div className="border-b border-surface-border px-5 py-4">
+              <h2 className="text-sm font-medium text-text-primary">Recent changes</h2>
+              <p className="mt-1 text-xs text-text-tertiary">Based on saved rule and site timestamps.</p>
+            </div>
+            {activity.length === 0 ? (
+              <p className="p-5 text-sm text-text-secondary">No saved changes yet.</p>
+            ) : (
+              <ol className="divide-y divide-surface-border">
+                {activity.map((item) => (
+                  <li key={item.id} className="flex gap-3 px-5 py-4">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
+                    <div className="min-w-0">
+                      <p className="break-words text-xs leading-relaxed text-text-secondary">{item.label}</p>
+                      <div className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-text-tertiary">
+                        <span>{item.domain}</span>
+                        <time dateTime={item.timestamp.toISOString()}>
+                          {item.timestamp.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                        </time>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
         </div>
-      </section>
+      )}
     </div>
   )
 }

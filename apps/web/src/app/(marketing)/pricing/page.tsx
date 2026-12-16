@@ -6,11 +6,12 @@ export default function PricingPage() {
   return (
     <div className="flex flex-col items-center">
       <section className="w-full max-w-7xl mx-auto px-4 md:px-8 py-24 md:py-32 flex flex-col items-center text-center border-b border-surface-border mb-24">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tighter text-text-primary mb-6">
-          Transparent, Developer-first Pricing.
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-emerald-400 mb-5">While we build</p>
+        <h1 className="font-display text-4xl md:text-6xl text-text-primary mb-6">
+          Start simple. Keep control.
         </h1>
         <p className="text-lg text-text-secondary max-w-2xl">
-          Scale your interface transformations without arbitrary limits. Choose the tier that matches your workflow.
+          You can try the current preview for free. There’s no checkout or paid plan yet, and we’ll be clear here when that changes.
         </p>
       </section>
 
@@ -19,93 +20,91 @@ export default function PricingPage() {
           
           {/* Free Tier */}
           <div className="bg-surface border border-surface-border p-8 rounded-xl flex flex-col">
-            <h3 className="text-xl font-bold text-text-primary mb-2">Hobby</h3>
-            <p className="text-sm text-text-secondary mb-6">For personal experimentation and minimal usage.</p>
+            <h3 className="text-xl font-bold text-text-primary mb-2">Preview</h3>
+            <p className="text-sm text-text-secondary mb-6">Everything currently available in the dashboard and extension.</p>
             <div className="mb-6 flex items-baseline gap-2">
-              <span className="text-4xl font-bold text-text-primary">$0</span>
-              <span className="text-text-secondary text-sm">/ forever</span>
+              <span className="text-3xl font-bold text-text-primary">Free</span>
+              <span className="text-text-secondary text-sm">/ preview</span>
             </div>
             <ul className="flex flex-col gap-3 mb-8 flex-1">
               <li className="flex items-center gap-3 text-sm text-text-secondary">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                3 Active Transformations
+                Save and manage rules for your sites
               </li>
               <li className="flex items-center gap-3 text-sm text-text-secondary">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                Standard AI Option Generation (10-20 ops)
+                Try built-in style suggestions
               </li>
               <li className="flex items-center gap-3 text-sm text-text-secondary">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                Local Disk Persistence
+                Sync rules with the extension
               </li>
             </ul>
             <Button variant="outline" className="w-full" asChild>
-              <Link href="/sign-up">Start Free</Link>
+              <Link href="/sign-up">Try the preview</Link>
             </Button>
           </div>
 
           {/* Pro Tier */}
           <div className="bg-[#0A0A0A] border-2 border-emerald-500 p-8 rounded-xl flex flex-col relative">
-            <div className="absolute top-0 right-8 -translate-y-1/2 bg-emerald-500 text-black text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-              Most Popular
+            <div className="absolute top-0 right-8 -translate-y-1/2 bg-[#17211A] border border-emerald-500/30 text-emerald-300 text-[10px] font-mono px-3 py-1 rounded-full uppercase tracking-wider">
+              Not available yet
             </div>
             <h3 className="text-xl font-bold text-text-primary mb-2">Professional</h3>
-            <p className="text-sm text-text-secondary mb-6">For power users who heavily modify their daily workflow.</p>
+            <p className="text-sm text-text-secondary mb-6">We’re still working out what a paid plan would include.</p>
             <div className="mb-6 flex items-baseline gap-2">
-              <span className="text-4xl font-bold text-text-primary">$15</span>
-              <span className="text-text-secondary text-sm">/ month</span>
+              <span className="text-3xl font-bold text-text-primary">Planned</span>
             </div>
             <ul className="flex flex-col gap-3 mb-8 flex-1">
               <li className="flex items-center gap-3 text-sm text-text-secondary">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                50 Active Transformations
+                Expanded rule management
               </li>
               <li className="flex items-center gap-3 text-sm text-text-secondary">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                Priority Option Generation
+                More saved presets
               </li>
               <li className="flex items-center gap-3 text-sm text-text-secondary">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                Proactive Staleness Detection (24hr audits)
+                Rule health insights
               </li>
               <li className="flex items-center gap-3 text-sm text-text-secondary">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                Advanced Site Rules & CSS Injection
+                Advanced site rules
               </li>
             </ul>
             <Button variant="primary" className="w-full" asChild>
-              <Link href="/sign-up">Upgrade to Pro</Link>
+              <Link href="/contact">Share your thoughts</Link>
             </Button>
           </div>
 
           {/* Team Tier */}
           <div className="bg-surface border border-surface-border p-8 rounded-xl flex flex-col">
             <h3 className="text-xl font-bold text-text-primary mb-2">Team</h3>
-            <p className="text-sm text-text-secondary mb-6">For organizations enforcing universal design systems.</p>
+            <p className="text-sm text-text-secondary mb-6">Team accounts are an idea, not a feature you can use today.</p>
             <div className="mb-6 flex items-baseline gap-2">
-              <span className="text-4xl font-bold text-text-primary">$49</span>
-              <span className="text-text-secondary text-sm">/ user / month</span>
+              <span className="text-3xl font-bold text-text-primary">Planned</span>
             </div>
             <ul className="flex flex-col gap-3 mb-8 flex-1">
               <li className="flex items-center gap-3 text-sm text-text-secondary">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                Unlimited Active Transformations
+                Shared rule collections
               </li>
               <li className="flex items-center gap-3 text-sm text-text-secondary">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                Shared Preset Gallery
+                Team review workflows
               </li>
               <li className="flex items-center gap-3 text-sm text-text-secondary">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                SSO & Advanced Role Management
+                Account management
               </li>
               <li className="flex items-center gap-3 text-sm text-text-secondary">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                Dedicated Account Manager
+                Support options
               </li>
             </ul>
             <Button variant="outline" className="w-full" asChild>
-              <Link href="/contact">Contact Sales</Link>
+              <Link href="/contact">Tell us what you need</Link>
             </Button>
           </div>
 

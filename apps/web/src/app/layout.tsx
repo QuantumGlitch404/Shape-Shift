@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { ClerkProvider } from "@clerk/nextjs";
+import { MotionConfig } from "framer-motion";
+import { clerkAppearance } from "@/lib/clerk-appearance";
+import { ScrollMotion } from "@/components/ScrollMotion";
+import { PageTransition } from "@/components/PageTransition";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const geistSans = localFont({
+  src: "./fonts/GeistVF.woff",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+});
 
 const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff",
@@ -13,8 +20,11 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "SHAPESHIFT",
-  description: "Real-time interface transformation engine.",
+  title: "Shape Shift — Your web, your rules",
+  description: "A browser extension and dashboard for making personal changes to the sites you use.",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
 };
 
 export default function RootLayout({
@@ -23,10 +33,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
+    <ClerkProvider
+      appearance={clerkAppearance}
+      localization={{
+        signIn: { start: { title: "Sign in to Shape Shift" } },
+        signUp: { start: { title: "Create your Shape Shift account" } },
+      }}
+    >
       <html lang="en">
-        <body className={`${inter.variable} ${geistMono.variable} font-sans antialiased`}>
-          {children}
+        <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+          <MotionConfig reducedMotion="user">
+            <ScrollMotion />
+            <PageTransition>{children}</PageTransition>
+          </MotionConfig>
         </body>
       </html>
     </ClerkProvider>

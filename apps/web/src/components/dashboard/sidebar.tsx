@@ -2,9 +2,11 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, Wand2, FileCode, BarChart2, Settings, BookOpen, LogOut, Plus, Terminal } from "lucide-react"
+import { LayoutDashboard, Wand2, FileCode, BarChart2, Settings, BookOpen, Home, LogOut, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { SignOutButton } from "@clerk/nextjs"
+import { BrandLockup } from "@/components/layout/BrandLockup"
 
 export function Sidebar() {
   const pathname = usePathname()
@@ -21,26 +23,22 @@ export function Sidebar() {
     <nav className="bg-black border-r border-surface-border fixed left-0 top-0 h-full w-64 flex flex-col py-6 z-50">
       {/* Header */}
       <div className="px-6 mb-6">
-        <div className="flex items-center gap-2 mb-1">
-          <Terminal className="text-emerald-500 w-5 h-5" />
-          <h1 className="font-bold text-sm uppercase tracking-widest text-text-primary">Terminal</h1>
-        </div>
-        <p className="font-mono text-xs text-text-tertiary">v1.0.0-stable</p>
+        <BrandLockup />
       </div>
 
       {/* CTA */}
       <div className="px-6 mb-6">
-        <Button className="w-full bg-emerald-500 text-black font-mono text-xs py-2 px-4 flex items-center justify-center gap-2 hover:bg-emerald-400 rounded-none transition-colors" asChild>
+        <Button className="w-full bg-emerald-500 text-black font-sans text-sm font-medium py-2 px-4 flex items-center justify-center gap-2 hover:bg-emerald-400 rounded-none transition-colors" asChild>
           <Link href="/transformations/new">
             <Plus className="w-4 h-4" />
-            New Transformation
+            Change a site
           </Link>
         </Button>
       </div>
 
       {/* Main Navigation */}
       <div className="flex-1 overflow-y-auto px-2">
-        <ul className="flex flex-col gap-1 font-mono text-xs">
+        <ul className="flex flex-col gap-1 font-sans text-sm">
           {links.map((link) => {
             const Icon = link.icon
             const isActive = pathname === link.href
@@ -66,7 +64,16 @@ export function Sidebar() {
 
       {/* Footer Navigation */}
       <div className="mt-auto px-2">
-        <ul className="flex flex-col gap-1 font-mono text-xs pt-6 border-t border-surface-border">
+        <ul className="flex flex-col gap-1 font-sans text-sm pt-6 border-t border-surface-border">
+          <li>
+            <Link
+              href="/#home"
+              className="flex items-center gap-3 text-text-secondary px-4 py-3 hover:text-emerald-400 transition-all"
+            >
+              <Home className="w-4 h-4" />
+              Home
+            </Link>
+          </li>
           <li>
             <Link
               href="/docs"
@@ -77,15 +84,15 @@ export function Sidebar() {
             </Link>
           </li>
           <li>
-            <button
-              onClick={() => {
-                // Logout logic
-              }}
-              className="w-full flex items-center gap-3 text-text-secondary px-4 py-3 hover:text-red-500 transition-all text-left"
-            >
-              <LogOut className="w-4 h-4" />
-              Logout
-            </button>
+            <SignOutButton redirectUrl="/">
+              <button
+                type="button"
+                className="w-full flex items-center gap-3 text-text-secondary px-4 py-3 hover:text-red-500 transition-all text-left"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign out
+              </button>
+            </SignOutButton>
           </li>
         </ul>
       </div>

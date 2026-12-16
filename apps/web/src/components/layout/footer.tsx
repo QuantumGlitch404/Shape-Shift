@@ -1,40 +1,66 @@
-import Link from "next/link"
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { BrandLockup } from "@/components/layout/BrandLockup";
+
+const linkClass =
+  "text-sm text-text-secondary transition-colors hover:text-emerald-400";
 
 export function Footer() {
   return (
-    <footer className="border-t border-surface-border bg-background py-12 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer className="mt-auto overflow-hidden border-t border-surface-border bg-background pt-10 md:pt-12">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 md:grid-cols-4 md:px-8">
         <div className="flex flex-col gap-4">
-          <Link href="/" className="font-bold text-xl tracking-tighter text-emerald-500">
-            SHAPESHIFT
-          </Link>
-          <p className="text-sm text-text-secondary">
-            Real-time interface transformation engine. The internet, your way.
+          <BrandLockup className="self-start" />
+          <p className="max-w-xs text-sm leading-relaxed text-text-secondary">
+            Make the pages you visit feel a little more like your own.
           </p>
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="font-semibold text-text-primary mb-2">Product</h3>
-          <Link href="/#platform" className="text-sm text-text-secondary hover:text-emerald-400">Platform</Link>
-          <Link href="/pricing" className="text-sm text-text-secondary hover:text-emerald-400">Pricing</Link>
-          <Link href="/gallery" className="text-sm text-text-secondary hover:text-emerald-400">Gallery</Link>
+          <h2 className="mb-2 font-semibold text-text-primary">Product</h2>
+          <Link href="/#platform" className={linkClass}>Platform</Link>
+          <Link href="/pricing" className={linkClass}>Pricing</Link>
+          <Link href="/gallery" className={linkClass}>Gallery</Link>
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="font-semibold text-text-primary mb-2">Resources</h3>
-          <Link href="/docs" className="text-sm text-text-secondary hover:text-emerald-400">Documentation</Link>
-          <Link href="/api" className="text-sm text-text-secondary hover:text-emerald-400">API Reference</Link>
+          <h2 className="mb-2 font-semibold text-text-primary">Resources</h2>
+          <Link href="/docs" className={linkClass}>Documentation</Link>
+          <Link href="/api" className={linkClass}>API reference</Link>
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="font-semibold text-text-primary mb-2">Company</h3>
-          <Link href="/about" className="text-sm text-text-secondary hover:text-emerald-400">About</Link>
-          <Link href="/contact" className="text-sm text-text-secondary hover:text-emerald-400">Contact</Link>
-          <Link href="/privacy" className="text-sm text-text-secondary hover:text-emerald-400">Privacy Policy</Link>
+          <h2 className="mb-2 font-semibold text-text-primary">Company</h2>
+          <Link href="/about" className={linkClass}>About</Link>
+          <Link href="/contact" className={linkClass}>Contact</Link>
+          <Link href="/privacy" className={linkClass}>Privacy policy</Link>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto px-4 md:px-8 mt-12 pt-8 border-t border-surface-border flex flex-col md:flex-row justify-between items-center">
-        <p className="text-xs text-text-tertiary">
-          © {new Date().getFullYear()} Shapeshift. All rights reserved.
-        </p>
+
+      <div className="mx-auto mt-10 flex max-w-7xl flex-col items-center justify-between border-t border-surface-border px-4 pt-5 text-xs text-text-tertiary md:mt-12 md:flex-row md:px-8">
+        <p>© {new Date().getFullYear()} Shape Shift. All rights reserved.</p>
+        <p className="mt-2 md:mt-0">Your web, your rules.</p>
+      </div>
+
+      <div className="footer-bleed" role="group" aria-label="Shape Shift and its maker">
+        <Link
+          href="/#home"
+          scroll
+          className="footer-bleed__wordmark"
+          aria-label="Shape Shift home"
+        >
+          <span>SHAPE</span>
+          <span>SHIFT</span>
+        </Link>
+        <a
+          href="https://github.com/QuantumGlitch404"
+          target="_blank"
+          rel="noreferrer"
+          className="footer-bleed__credit"
+          aria-label="Cooked By QuantumGlitch404 on GitHub"
+        >
+          <span>Cooked By</span>
+          <strong>QuantumGlitch404</strong>
+          <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+        </a>
       </div>
     </footer>
-  )
+  );
 }

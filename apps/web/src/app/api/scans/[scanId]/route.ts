@@ -2,8 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from "next/server"
 import { auth } from "@clerk/nextjs/server"
 import { db } from "@/lib/db"
-import { validateToken } from "@/lib/auth-helper"
-import { broadcastSSE } from "@/lib/sse"
+import { getTokenUserId } from "@/lib/auth-helper"
 
 // GET scan by ID
 export async function GET(
@@ -17,14 +16,20 @@ export async function GET(
     
     // Also allow bearer token validation
     const authHeader = req.headers.get("Authorization")
-    const isTokenValid = await validateToken(authHeader)
+    const tokenUserId = await getTokenUserId(authHeader)
 
-    if (!userId && !isTokenValid) {
+    if (userId && tokenUserId && userId !== tokenUserId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
+
+    const requesterUserId = userId ?? tokenUserId
+    if (!requesterUserId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const scan = await db.scan.findUnique({
-      where: { id: params.scanId },
+    const scan = await db.scan.findFirst({
+      where: { id: params.scanId, userId: requesterUserId },
+      include: { selections: { select: { componentId: true } } },
     })
 
     if (!scan) {
@@ -34,6 +39,7 @@ export async function GET(
     return NextResponse.json({
       ...scan,
       components: JSON.parse(scan.components),
+      selectedIds: scan.selections.map((selection) => selection.componentId),
     })
   } catch (err) {
     console.error("Scan fetch error:", err)
@@ -48,10 +54,18 @@ export async function POST(
 ) {
   try {
     const authHeader = req.headers.get("Authorization")
-    const isTokenValid = await validateToken(authHeader)
+    const userId = await getTokenUserId(authHeader)
 
-    if (!isTokenValid) {
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized extension" }, { status: 401 })
+    }
+
+    const existingScan = await db.scan.findFirst({
+      where: { id: params.scanId, userId },
+      select: { id: true },
+    })
+    if (!existingScan) {
+      return NextResponse.json({ error: "Scan session not found" }, { status: 404 })
     }
 
     const { components } = await req.json()
@@ -66,12 +80,6 @@ export async function POST(
         status: "COMPLETED",
         components: JSON.stringify(components),
       },
-    })
-
-    // Broadcast SSE to Tab 1
-    broadcastSSE(params.scanId, "scan_complete", {
-      scanId: params.scanId,
-      components,
     })
 
     return NextResponse.json({ success: true, scanId: scan.id })

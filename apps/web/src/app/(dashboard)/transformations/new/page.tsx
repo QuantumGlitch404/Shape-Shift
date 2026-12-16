@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { Topbar } from "@/components/dashboard/topbar"
-import { Terminal, Globe, ArrowRight, Loader2, Info } from "lucide-react"
+import { Terminal, Globe, Loader2, Info } from "lucide-react"
 
 interface LogItem {
   time: string
@@ -11,14 +11,31 @@ interface LogItem {
   type: "info" | "success" | "warn" | "error"
 }
 
+interface ExtensionMessageResponse {
+  success?: boolean
+  error?: string
+}
+
+interface ChromeRuntimeBridge {
+  lastError?: { message?: string }
+  sendMessage(
+    extensionId: string,
+    message: { action: "START_SCAN"; scanId: string; url: string },
+    callback: (response?: ExtensionMessageResponse) => void
+  ): void
+}
+
+type WindowWithChrome = Window & { chrome?: { runtime?: ChromeRuntimeBridge } }
+
 export default function NewTransformationPage() {
   const router = useRouter()
   const [url, setUrl] = React.useState("")
   const [extensionId, setExtensionId] = React.useState("")
   const [isScanning, setIsScanning] = React.useState(false)
+  const [activeScanId, setActiveScanId] = React.useState<string | null>(null)
   const [selectedCount, setSelectedCount] = React.useState(0)
   const [logs, setLogs] = React.useState<LogItem[]>([
-    { time: "16:42:01", msg: "Engine idle. Ready for routing request.", type: "info" },
+    { time: "16:42:01", msg: "Ready. Enter a website address to get started.", type: "info" },
   ])
 
   React.useEffect(() => {
@@ -29,24 +46,98 @@ export default function NewTransformationPage() {
     }
   }, [])
 
-  const addLog = (msg: string, type: "info" | "success" | "warn" | "error" = "info") => {
-    const time = new Date().toTimeString().split(" ")[0]
-    setLogs((prev) => [...prev, { time, msg, type }])
-  }
+  const addLog = React.useCallback(
+    (msg: string, type: "info" | "success" | "warn" | "error" = "info") => {
+      const time = new Date().toTimeString().split(" ")[0]
+      setLogs((prev) => [...prev, { time, msg, type }])
+    },
+    [],
+  )
+
+  React.useEffect(() => {
+    if (!activeScanId || !isScanning) return
+
+    let cancelled = false
+    let transitionStarted = false
+    let completionLogged = false
+    let previousSelectedCount = -1
+    let timeout: number | undefined
+
+    const checkProgress = async () => {
+      try {
+        const response = await fetch(`/api/scans/${activeScanId}`, {
+          cache: "no-store",
+        })
+        if (!response.ok) throw new Error("Scan progress request failed")
+
+        const scan = (await response.json()) as {
+          status: string
+          components?: unknown
+          selectedIds?: unknown
+        }
+        if (cancelled) return
+
+        const components = Array.isArray(scan.components) ? scan.components : []
+        const selectedIds = Array.isArray(scan.selectedIds)
+          ? scan.selectedIds.filter((id): id is string => typeof id === "string")
+          : []
+
+        setSelectedCount(selectedIds.length)
+        if (previousSelectedCount !== selectedIds.length) {
+          if (previousSelectedCount >= 0) {
+            addLog(
+              `${selectedIds.length} ${selectedIds.length === 1 ? "element" : "elements"} selected.`,
+              "info",
+            )
+          }
+          previousSelectedCount = selectedIds.length
+        }
+
+        if (scan.status === "COMPLETED" && !completionLogged) {
+          addLog(`Found ${components.length} elements on the page.`, "success")
+          completionLogged = true
+        }
+
+        if (scan.status === "CONFIRMED" && !transitionStarted) {
+          transitionStarted = true
+          addLog("Selection confirmed. Opening the rule editor.", "success")
+          setIsScanning(false)
+          router.push(`/transformations/configure?scanId=${activeScanId}`)
+        }
+      } catch {
+        if (!cancelled) {
+          addLog("Lost connection while checking scan progress. Try again.", "error")
+          setIsScanning(false)
+        }
+      } finally {
+        if (!cancelled) {
+          timeout = window.setTimeout(() => void checkProgress(), 1500)
+        }
+      }
+    }
+
+    addLog("Scan progress will appear here.", "info")
+    void checkProgress()
+
+    return () => {
+      cancelled = true
+      if (timeout !== undefined) window.clearTimeout(timeout)
+    }
+  }, [activeScanId, addLog, isScanning, router])
 
   const handleScan = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!url.trim()) return
 
     if (!extensionId.trim()) {
-      addLog("Extension ID is required to communicate with Chrome Extension.", "error")
+      addLog("Enter your extension ID to start a scan.", "error")
       return
     }
 
     // Save extension ID to local storage
     localStorage.setItem("shapeshift_extension_id", extensionId)
     setIsScanning(true)
-    addLog(`Creating scan session for: ${url}`, "info")
+    addLog(`Starting a scan for ${url}.`, "info")
 
     try {
       // 1. Create scan session in Database
@@ -60,69 +151,48 @@ export default function NewTransformationPage() {
         throw new Error("Failed to initialize scan session.")
       }
 
-      const scan = await res.json()
-      addLog(`Scan session created in Database: ${scan.id}`, "success")
+      const scan = (await res.json()) as { id: string }
+      setActiveScanId(scan.id)
+      addLog("Scan started.", "success")
 
-      // 2. Open SSE Realtime channel to receive updates
-      const eventSource = new EventSource(`/api/scans/${scan.id}/realtime`)
-      
-      eventSource.addEventListener("open", () => {
-        addLog("Realtime SSE sync channel established successfully.", "success")
-      })
-
-      eventSource.addEventListener("scan_complete", (event: any) => {
-        const data = JSON.parse(event.data)
-        addLog(`Extension finished scanning target DOM: ${data.components.length} elements detected.`, "success")
-      })
-
-      eventSource.addEventListener("component_selected", (event: any) => {
-        const data = JSON.parse(event.data)
-        addLog(`[Selected] Scanned component: ${data.component.type} (${data.component.selector.split(" > ").pop()})`, "info")
-        setSelectedCount((prev) => prev + 1)
-      })
-
-      eventSource.addEventListener("component_deselected", (event: any) => {
-        const data = JSON.parse(event.data)
-        addLog(`[Deselected] Component removed: ${data.componentId}`, "info")
-        setSelectedCount((prev) => Math.max(0, prev - 1))
-      })
-
-      // 3. Send message to Chrome Extension via externally connectable
-      if (typeof window !== "undefined" && (window as any).chrome && (window as any).chrome.runtime) {
-        addLog("Attempting handshake with browser extension...", "info")
+      // Send message to Chrome Extension via externally connectable
+      const chromeRuntime = typeof window !== "undefined"
+        ? (window as WindowWithChrome).chrome?.runtime
+        : undefined
+      if (chromeRuntime) {
+        addLog("Connecting to the browser extension…", "info")
         
-        ;(window as any).chrome.runtime.sendMessage(
+        chromeRuntime.sendMessage(
           extensionId,
           { action: "START_SCAN", scanId: scan.id, url },
-          (response: any) => {
-            if ((window as any).chrome.runtime.lastError) {
-              addLog(`Handshake failed. Ensure the Extension is loaded with matching ID: ${extensionId}`, "error")
-              eventSource.close()
+          (response) => {
+            if (chromeRuntime.lastError) {
+              addLog("Couldn't reach the extension. Check that it's installed and enabled, then try again.", "error")
               setIsScanning(false)
               return
             }
             if (response && response.success) {
-              addLog("Extension accepted handshake! Opening target tab (Tab 2)...", "success")
-              addLog("ACTION REQUIRED: Go to the new tab, click the components you want to change, and click Confirm Selection at the bottom.", "warn")
+              addLog("Connected. Opening the website in another tab.", "success")
+              addLog("Choose the parts you want to change, then click Confirm Selection at the bottom of the page.", "warn")
             } else {
-              addLog(`Extension error: ${response?.error || "Unknown rejection"}`, "error")
-              eventSource.close()
+              addLog(`The extension couldn't start: ${response?.error || "please try again"}`, "error")
               setIsScanning(false)
             }
           }
         )
       } else {
-        addLog("Handshake skipped: Running in browser outside extension environment. Simulated scan sequence starting...", "warn")
+        setActiveScanId(null)
+        addLog("The extension isn't available in this tab, so we're showing a demo scan instead.", "warn")
         // Simulated workflow for standard browser demo support (Path A / Visual flow)
         setTimeout(() => {
-          addLog("Target site components mapped: 14 elements found.", "success")
-          addLog("[Selected] Simulated component: Header (#header)", "info")
+          addLog("Demo scan found 14 example elements.", "success")
+          addLog("Selected the page header.", "info")
           setSelectedCount(1)
           setTimeout(() => {
-            addLog("[Selected] Simulated component: TableRow (tr:nth-of-type(4))", "info")
+            addLog("Selected a table row.", "info")
             setSelectedCount(2)
             setTimeout(() => {
-              addLog("Simulated selection complete. Click manual configure to proceed.", "success")
+              addLog("Demo selection complete. Review your choices to continue.", "success")
               setIsScanning(false)
               router.push(`/transformations/configure?scanId=${scan.id}&mock=true`)
             }, 3000)
@@ -130,62 +200,57 @@ export default function NewTransformationPage() {
         }, 3000)
       }
 
-      eventSource.addEventListener("selection_confirmed", () => {
-        addLog("Selection confirmed by extension! Navigating dashboard...", "success")
-        setIsScanning(false)
-        eventSource.close()
-        router.push(`/transformations/configure?scanId=${scan.id}`)
-      })
-
-    } catch (err: any) {
-      addLog(`Execution error: ${err.message}`, "error")
+    } catch (err) {
+      addLog(`The scan couldn't start: ${err instanceof Error ? err.message : String(err)}`, "error")
       setIsScanning(false)
     }
   }
 
   return (
     <div className="flex flex-col">
-      <Topbar title="Initialize Scan Sequence" subtitle="NODE_PROBING" />
+      <Topbar title="Scan a website" subtitle="Choose a page to get started" />
 
-      <div className="grid grid-cols-12 gap-8 items-start">
+      <div data-scroll-reveal className="grid grid-cols-12 gap-8 items-start">
         {/* Input Panel */}
         <div className="col-span-12 lg:col-span-5 flex flex-col gap-6">
           <form onSubmit={handleScan} className="bg-surface border border-surface-border p-6 rounded flex flex-col gap-4">
-            <h3 className="font-mono text-sm font-bold uppercase text-text-primary">Target Probing</h3>
+            <h3 className="text-sm font-semibold text-text-primary">Target website</h3>
 
             <div className="flex flex-col gap-2">
-              <label className="font-mono text-[10px] uppercase text-text-secondary">Target Domain URL</label>
+              <label htmlFor="target-url" className="text-xs font-medium text-text-secondary">Website address</label>
               <input
+                id="target-url"
                 type="url"
                 required
                 placeholder="https://news.ycombinator.com"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 disabled={isScanning}
-                className="w-full bg-black border border-surface-border text-sm text-text-primary px-3 py-2 focus:outline-none focus:border-emerald-500 font-mono rounded"
+                className="w-full bg-black border border-surface-border text-sm text-text-primary px-3 py-2 focus:outline-none focus:border-emerald-500 rounded"
               />
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="font-mono text-[10px] uppercase text-text-secondary flex justify-between">
+              <label htmlFor="extension-id" className="text-xs font-medium text-text-secondary flex justify-between">
                 <span>Chrome Extension ID</span>
                 <span className="text-[9px] text-text-tertiary lowercase font-normal">find in chrome://extensions</span>
               </label>
               <input
+                id="extension-id"
                 type="text"
                 required
                 placeholder="e.g. gpkchocgfkbobidmclhpdhlfmbdjkknb"
                 value={extensionId}
                 onChange={(e) => setExtensionId(e.target.value)}
                 disabled={isScanning}
-                className="w-full bg-black border border-surface-border text-sm text-text-primary px-3 py-2 focus:outline-none focus:border-emerald-500 font-mono rounded"
+                className="w-full bg-black border border-surface-border text-sm text-text-primary px-3 py-2 focus:outline-none focus:border-emerald-500 rounded"
               />
             </div>
 
             <button
               type="submit"
               disabled={isScanning}
-              className={`w-full h-10 border font-mono text-xs uppercase transition-all flex items-center justify-center gap-2 font-bold ${
+              className={`w-full h-10 border text-sm transition-all flex items-center justify-center gap-2 font-semibold ${
                 isScanning 
                   ? "border-yellow-500 text-yellow-500 bg-[#16120c]" 
                   : "border-emerald-500 text-emerald-500 bg-[#0c160e] hover:bg-emerald-500 hover:text-black"
@@ -194,12 +259,12 @@ export default function NewTransformationPage() {
               {isScanning ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  WAITING FOR SELECTION IN TAB 2...
+                  Waiting for your selection…
                 </>
               ) : (
                 <>
                   <Globe className="w-4 h-4" />
-                  engage scan sequence
+                  Start scan
                 </>
               )}
             </button>
@@ -208,9 +273,9 @@ export default function NewTransformationPage() {
           {/* Tips box */}
           <div className="border border-surface-border bg-surface p-4 rounded flex gap-3 items-start">
             <Info className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-            <div className="font-mono text-[10px] text-text-secondary leading-relaxed">
-              <p className="font-bold text-text-primary uppercase mb-1">Three-Tab Choreography</p>
-              <p>Scanning happens directly on the target website DOM. Shapeshift will open the target page in a separate tab so you can select components via a visual pointer overlay.</p>
+            <div className="text-xs text-text-secondary leading-relaxed">
+              <p className="font-semibold text-text-primary mb-1">How scanning works</p>
+              <p>Shape Shift opens the site in another tab. Point to the parts you want to change, select them, then confirm to continue.</p>
             </div>
           </div>
         </div>
@@ -222,7 +287,7 @@ export default function NewTransformationPage() {
             <div className="bg-[#0D0D0D] border-b border-surface-border px-4 py-3 flex justify-between items-center">
               <div className="flex items-center gap-2">
                 <Terminal className="w-4 h-4 text-emerald-500" />
-                <span className="font-mono text-xs text-text-secondary uppercase">Scanning Diagnostics Console</span>
+                <span className="font-mono text-xs text-text-secondary uppercase">Scan progress</span>
               </div>
               <div className="flex items-center gap-4">
                 <span className="font-mono text-[10px] text-text-tertiary">

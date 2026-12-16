@@ -4,6 +4,7 @@ import * as React from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Topbar } from "@/components/dashboard/topbar"
 import { Loader2, Check, SkipForward, Wand2 } from "lucide-react"
+import type { TransformOp } from "@shapeshift/shared-types"
 
 interface ScannedComponent {
   id: string
@@ -16,11 +17,7 @@ interface GeneratedOption {
   id: string
   label: string
   description: string
-  op: {
-    type: string
-    selector: string
-    params: Record<string, any>
-  }
+  op: TransformOp
 }
 
 function ConfigurePageContent() {
@@ -133,7 +130,7 @@ function ConfigurePageContent() {
 
   return (
     <div className="flex flex-col">
-      <Topbar title="Configure Transformation" subtitle="OPTION_SELECT" />
+      <Topbar title="Choose your changes" subtitle="Pick an option for each element" />
 
       {components.length === 0 ? (
         <div className="flex items-center justify-center h-64">
@@ -158,20 +155,20 @@ function ConfigurePageContent() {
                       {idx + 1}
                     </span>
                     <div>
-                      <h3 className="font-mono text-sm font-bold text-text-primary">{comp.type}</h3>
+                      <h3 className="text-sm font-semibold text-text-primary">{comp.type}</h3>
                       <p className="font-mono text-[10px] text-text-tertiary">{comp.selector}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     {selected === "skip" && (
-                      <span className="font-mono text-[10px] text-text-tertiary border border-surface-border px-2 py-0.5">SKIPPED</span>
+                      <span className="text-[10px] text-text-tertiary border border-surface-border px-2 py-0.5">Skipped</span>
                     )}
                     {selected && selected !== "skip" && (
-                      <span className="font-mono text-[10px] text-emerald-500 border border-emerald-500/30 px-2 py-0.5 bg-emerald-500/5">CONFIGURED</span>
+                      <span className="text-[10px] text-emerald-500 border border-emerald-500/30 px-2 py-0.5 bg-emerald-500/5">Configured</span>
                     )}
                     <button
                       onClick={() => skipComponent(comp.id)}
-                      className="font-mono text-[10px] text-text-secondary hover:text-text-primary flex items-center gap-1 px-2 py-1 border border-surface-border hover:border-text-secondary transition-colors"
+                      className="text-xs text-text-secondary hover:text-text-primary flex items-center gap-1 px-2 py-1 border border-surface-border hover:border-text-secondary transition-colors"
                     >
                       <SkipForward className="w-3 h-3" /> Skip
                     </button>
@@ -179,7 +176,7 @@ function ConfigurePageContent() {
                       <button
                         onClick={() => generateOptions(comp)}
                         disabled={isLoading}
-                        className="font-mono text-[10px] text-emerald-500 hover:text-black hover:bg-emerald-500 flex items-center gap-1 px-2 py-1 border border-emerald-500 transition-colors disabled:opacity-50"
+                        className="text-xs text-emerald-500 hover:text-black hover:bg-emerald-500 flex items-center gap-1 px-2 py-1 border border-emerald-500 transition-colors disabled:opacity-50"
                       >
                         {isLoading ? (
                           <Loader2 className="w-3 h-3 animate-spin" />
@@ -193,20 +190,21 @@ function ConfigurePageContent() {
                 </div>
 
                 {options && (
-                  <div className="p-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                  <div className="p-4 max-h-[420px] overflow-y-auto">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
                     {options.map((opt) => {
                       const isChosen = selected === opt.id
                       return (
                         <button
                           key={opt.id}
                           onClick={() => selectOption(comp.id, opt.id)}
-                          className={`text-left p-3 border transition-all font-mono text-[11px] flex flex-col gap-1 ${
+                          className={`text-left p-3 border transition-all font-sans text-xs flex flex-col gap-1 rounded ${
                             isChosen
                               ? "border-emerald-500 bg-emerald-500/5 text-emerald-500"
                               : "border-surface-border bg-black hover:border-text-secondary text-text-secondary hover:text-text-primary"
                           }`}
                         >
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between gap-1">
                             <span className="font-bold text-xs truncate">{opt.label}</span>
                             {isChosen && <Check className="w-3 h-3 text-emerald-500 shrink-0" />}
                           </div>
@@ -214,6 +212,7 @@ function ConfigurePageContent() {
                         </button>
                       )
                     })}
+                    </div>
                   </div>
                 )}
               </section>
@@ -227,7 +226,7 @@ function ConfigurePageContent() {
             <button
               onClick={handleApply}
               disabled={!allDecided || saving}
-              className="bg-emerald-500 text-black font-mono text-xs font-bold px-6 py-2 hover:bg-emerald-400 disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
+              className="bg-emerald-500 text-black text-sm font-semibold px-6 py-2 hover:bg-emerald-400 disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
               Confirm &amp; Apply Transformation

@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Web app
 
-## Getting Started
+This folder contains the Next.js website, sign-in pages, dashboard, and API routes.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+From the repository root, install the workspace packages:
+
+```powershell
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to `.env` in this folder. Fill in the Clerk keys and PostgreSQL connection strings. `DATABASE_URL` should use the pooled Neon URL; `DIRECT_URL` should use the direct URL. The optional `ANTHROPIC_API_KEY` enables external suggestions.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Apply database migrations and start the app:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+pnpm --filter web exec prisma migrate deploy
+pnpm --filter web dev
+```
 
-## Learn More
+The site runs at `http://localhost:3000`.
 
-To learn more about Next.js, take a look at the following resources:
+## Vercel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Import the repository, set the project root to `apps/web`, then add `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `DATABASE_URL`, and `DIRECT_URL` in Vercel's project settings. The build command in this workspace runs Prisma migrations before building the Next.js app. Keep preview and production databases separate.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The extension only accepts messages from origins listed in `apps/extension/public/manifest.json`. Add the deployed site origin there before using scans with the published site.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See the [root README](../../README.md) for setup and the [system design](../../docs/SYSTEM_DESIGN.md) for current deployment limits.

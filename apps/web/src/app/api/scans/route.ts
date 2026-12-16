@@ -26,6 +26,7 @@ export async function POST(req: Request) {
 
     const scan = await db.scan.create({
       data: {
+        userId,
         url,
         domain,
         status: "PENDING",

@@ -27,3 +27,8 @@ build/
 *.sln
 *.sw?
 node_modules
+.env
+.env.*
+!.env.example
+apps/web/prisma/*.db
+apps/web/prisma/*.db-journal

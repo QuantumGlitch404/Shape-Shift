@@ -28,6 +28,9 @@ export async function POST() {
     return NextResponse.json({ token })
   } catch (error) {
     console.error("Token generation error:", error)
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Internal Server Error", stack: error instanceof Error ? error.stack : undefined }, { status: 500 })
+    return NextResponse.json(
+      { error: "Unable to create a connection token. Please try again." },
+      { status: 500 },
+    )
   }
 }

@@ -9,7 +9,7 @@ export default function MarketingLayout({
   return (
     <div className="min-h-screen flex flex-col pt-[73px]"> {/* padding-top for fixed navbar */}
       <Navbar />
-      <main className="flex-1 flex flex-col">
+      <main data-route-scroll className="flex-1 flex flex-col">
         {children}
       </main>
       <Footer />

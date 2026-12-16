@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Shapeshift Interface Transformation Engine",
+  "name": "Shape Shift",
   "version": "1.0.0",
-  "description": "Transform any website interface in real-time with natural language.",
+  "description": "Personal style changes for the pages you use.",
   "permissions": [
     "storage",
     "tabs",
@@ -32,6 +32,6 @@
   ],
   "action": {
     "default_popup": "index.html",
-    "default_title": "Shapeshift Control Center"
+    "default_title": "Shape Shift"
   }
 }

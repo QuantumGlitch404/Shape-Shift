@@ -40,35 +40,25 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid transformation data" }, { status: 400 })
     }
 
-    // Delete existing transformation and rules for this domain to overwrite
-    const existing = await db.transformation.findUnique({
-      where: { domain },
-    })
-
-    if (existing) {
-      await db.transformation.delete({
-        where: { id: existing.id },
-      })
-    }
-
-    // Create new transformation configurations
-    const transformation = await db.transformation.create({
-      data: {
+    const savedRules = rules.map((r: { componentSelector: string; componentType: string; appliedOp: unknown }) => ({
+      componentSelector: r.componentSelector,
+      componentType: r.componentType,
+      appliedOp: JSON.stringify(r.appliedOp),
+      isStale: false,
+    }))
+    const transformation = await db.transformation.upsert({
+      where: { userId_domain: { userId, domain } },
+      update: {
+        enabled: enabled ?? true,
+        rules: { deleteMany: {}, create: savedRules },
+      },
+      create: {
         domain,
         userId,
         enabled: enabled ?? true,
-        rules: {
-          create: rules.map((r: any) => ({
-            componentSelector: r.componentSelector,
-            componentType: r.componentType,
-            appliedOp: JSON.stringify(r.appliedOp),
-            isStale: false,
-          })),
-        },
+        rules: { create: savedRules },
       },
-      include: {
-        rules: true,
-      },
+      include: { rules: true },
     })
 
     return NextResponse.json({ success: true, transformation })

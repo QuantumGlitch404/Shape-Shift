@@ -622,7 +622,7 @@ function updateSelectionTray() {
         })
 
         if (!res || !res.success) {
-          alert("SHAPESHIFT ERROR: Extension is not connected to your account! Please open the Shapeshift extension popup and paste your Connection Token (Hex) from the Dashboard Settings.");
+          alert("Shape Shift isn't connected to your account yet. Open the extension, choose Connect, then paste the token from your dashboard settings.");
           return; // Stop the redirect
         }
       } catch (err) {
@@ -671,7 +671,7 @@ async function saveScanToDatabase(components: ScannedComponent[]) {
 
     if (!res || !res.success) {
       console.warn("[SHAPESHIFT] Failed to save to database. Are you authenticated?", JSON.stringify(res));
-      alert("SHAPESHIFT ERROR: Extension is not connected to your account! Please open the Shapeshift extension popup and paste your Connection Token (Hex) from the Dashboard Settings.");
+      alert("Shape Shift isn't connected to your account yet. Open the extension, choose Connect, then paste the token from your dashboard settings.");
     }
   } catch (err) {
     console.error("[SHAPESHIFT] Scan save error:", err)

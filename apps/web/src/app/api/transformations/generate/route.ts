@@ -20,9 +20,9 @@ export async function POST(req: Request) {
     const options = await generateAIOptions(componentType, selector, htmlExcerpt)
 
     // Hard-fail server side check to satisfy spec requirements
-    if (options.length < 10 || options.length > 20) {
+    if (options.length < 25 || options.length > 35) {
       return NextResponse.json(
-        { error: `Server-side validation failed: generated options count ${options.length} out of range (10-20).` },
+        { error: `Server-side validation failed: generated options count ${options.length} out of range (25-35).` },
         { status: 500 }
       )
     }

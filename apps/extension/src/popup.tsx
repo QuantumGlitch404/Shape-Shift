@@ -8,6 +8,7 @@ function Popup() {
   const [currentDomain, setCurrentDomain] = React.useState("")
   const [isEnabled, setIsEnabled] = React.useState(false)
   const [transformCount, setTransformCount] = React.useState(0)
+  const [connectionMessage, setConnectionMessage] = React.useState<{ text: string; error?: boolean } | null>(null)
 
   React.useEffect(() => {
     // Read connection token from storage
@@ -49,7 +50,10 @@ function Popup() {
   }, [])
 
   const handleConnect = async () => {
-    if (!token.trim()) return
+    if (!token.trim()) {
+      setConnectionMessage({ text: "Enter your connection token to continue.", error: true })
+      return
+    }
 
     try {
       const trimmedToken = token.trim()
@@ -61,23 +65,38 @@ function Popup() {
 
       if (typeof chrome !== "undefined" && chrome.storage) {
         chrome.storage.local.set({ tokenHash: hashHex }, () => {
+          if (chrome.runtime.lastError) {
+            setConnectionMessage({ text: "Could not save the connection. Please try again.", error: true })
+            return
+          }
           setTokenHash(hashHex)
+          setToken("")
+          setConnectionMessage({ text: "Connected. Your saved rules will sync when a page opens." })
         })
       } else {
         setTokenHash(hashHex)
+        setToken("")
+        setConnectionMessage({ text: "Preview connection enabled." })
       }
     } catch (err) {
       console.error("Token hashing failed:", err)
+      setConnectionMessage({ text: "Could not create a secure connection. Please try again.", error: true })
     }
   }
 
   const handleDisconnect = () => {
     if (typeof chrome !== "undefined" && chrome.storage) {
       chrome.storage.local.remove(["tokenHash"], () => {
+        if (chrome.runtime.lastError) {
+          setConnectionMessage({ text: "Could not revoke the connection. Please try again.", error: true })
+          return
+        }
         setTokenHash(null)
+        setConnectionMessage({ text: "Connection revoked." })
       })
     } else {
       setTokenHash(null)
+      setConnectionMessage({ text: "Preview connection revoked." })
     }
   }
 
@@ -108,126 +127,143 @@ function Popup() {
   }
 
   return (
-    <div className="flex flex-col w-[400px] min-h-[500px] bg-black text-text-primary overflow-hidden border border-[#222]">
+    <div className="popup-shell flex flex-col w-[400px] min-h-[500px] bg-background text-text-primary overflow-hidden border border-surface-border">
       {/* Header */}
-      <div className="flex justify-between items-center px-6 py-5 border-b border-[#1a1a1a] bg-gradient-to-r from-[#0a110c] to-black">
-        <div className="flex items-center gap-2">
-          <div className="w-6 h-6 bg-emerald-500 rounded flex items-center justify-center">
-            <ShieldCheck className="w-4 h-4 text-black" />
+      <div className="popup-header flex justify-between items-center px-6 py-5 border-b border-surface-border bg-gradient-to-r from-[#101411] to-background">
+        <div className="group flex items-center gap-2">
+          <div className="extension-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="3" y="3" width="58" height="58" rx="17" fill="#101411" stroke="#344039" />
+              <path d="M15 23h32l-7-7m7 7-7 7M49 41H17l7 7m-7-7 7-7" />
+            </svg>
           </div>
-          <h1 className="font-mono text-base font-bold tracking-widest text-white uppercase">Shapeshift</h1>
+          <h1 className="extension-wordmark font-sans text-sm font-bold tracking-[0.12em] text-white uppercase">Shape Shift</h1>
         </div>
-        <div className="flex items-center gap-2 px-2.5 py-1 border border-[#333] bg-black text-emerald-500 text-[10px] uppercase font-mono rounded-full shadow-[0_0_10px_rgba(16,185,129,0.1)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_5px_#10b981]"></span>
-          <span>Engine Online</span>
+        <div className="flex items-center gap-2 px-2.5 py-1 border border-surface-border bg-background text-emerald-500 text-[10px] uppercase font-mono rounded-full shadow-[0_0_10px_rgba(16,185,129,0.1)]">
+          <span className={`w-1.5 h-1.5 rounded-full ${tokenHash ? "bg-emerald-500 animate-pulse shadow-[0_0_5px_#10b981]" : "bg-text-tertiary"}`}></span>
+          <span>{tokenHash ? "Linked" : "Not linked"}</span>
         </div>
       </div>
 
       <div className="p-6 flex flex-col flex-1 relative z-10">
         {/* Subtle background glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-emerald-500/5 rounded-full blur-[80px] -z-10 pointer-events-none"></div>
+        <div className="popup-ambient absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-emerald-500/5 rounded-full blur-[80px] -z-10 pointer-events-none"></div>
 
         {!tokenHash ? (
           /* Unconnected State */
-          <div className="flex flex-col gap-6 mt-4">
-            <div className="border border-yellow-500/20 rounded-lg p-5 bg-yellow-500/5 flex gap-4 items-start backdrop-blur-sm">
+          <div className="popup-panel flex flex-col gap-6 mt-4">
+            <div className="popup-card border border-yellow-500/20 rounded-lg p-5 bg-yellow-500/5 flex gap-4 items-start backdrop-blur-sm">
               <ShieldAlert className="w-5 h-5 text-yellow-500 shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-white mb-1.5">Unlinked Session</h3>
-                <p className="text-xs text-text-secondary leading-relaxed">Your extension is not linked to your Shapeshift account. Connect using an API token to enable real-time DOM sync.</p>
+                  <h3 className="text-sm font-bold text-white mb-1.5">Connect your account</h3>
+                  <p className="text-xs text-text-secondary leading-relaxed">Paste the connection token from your dashboard to sync your saved rules to this browser.</p>
               </div>
             </div>
             <div className="flex flex-col gap-2 mt-2">
-              <label className="font-mono text-[10px] text-text-secondary uppercase tracking-wider">Access Token</label>
+              <label htmlFor="connection-token" className="font-mono text-[10px] text-text-secondary uppercase tracking-wider">Connection token</label>
               <input
+                id="connection-token"
                 type="password"
-                placeholder="Paste hex token..."
+                placeholder="Paste your connection token"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                className="w-full bg-[#0a0a0a] border border-[#333] rounded-md px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/50 font-mono transition-all"
+                autoComplete="off"
+                className="w-full bg-[#0C100E] border border-[#344039] rounded-md px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/50 font-mono transition-all"
               />
             </div>
             <button
+              type="button"
               onClick={handleConnect}
-              className="w-full bg-emerald-500 text-black font-mono text-xs py-3 px-4 rounded-md flex items-center justify-center gap-2 hover:bg-emerald-400 font-bold transition-all shadow-[0_0_15px_rgba(16,185,129,0.2)] hover:shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:-translate-y-0.5"
+              className="popup-interactive w-full bg-emerald-500 text-black font-mono text-xs py-3 px-4 rounded-md flex items-center justify-center gap-2 hover:bg-emerald-400 font-bold transition-all shadow-[0_0_15px_rgba(16,185,129,0.2)] hover:shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:-translate-y-0.5"
             >
               <Link2 className="w-4 h-4" />
-              Establish Secure Handshake
+              Connect extension
             </button>
           </div>
         ) : (
         /* Connected State */
-          <div className="flex flex-col gap-6 flex-1 mt-2">
+          <div className="popup-panel flex flex-col gap-6 flex-1 mt-2">
             {/* Node Status Card */}
-            <div className="border border-[#222] rounded-lg p-5 bg-gradient-to-b from-[#0a0a0a] to-black flex flex-col gap-5 shadow-lg backdrop-blur-md relative overflow-hidden">
+            <div className="popup-card border border-surface-border rounded-lg p-5 bg-gradient-to-b from-surface to-background flex flex-col gap-5 shadow-lg backdrop-blur-md relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"></div>
               
               <div className="flex justify-between items-start">
                 <div>
                   <p className="font-mono text-[10px] text-emerald-500/80 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    Current Target Node
+                    This site
                   </p>
                   <h3 className="text-lg font-bold text-white truncate max-w-[200px]" title={currentDomain || "Unmapped Page"}>
-                    {currentDomain || "Unmapped Page"}
+                    {currentDomain || "This tab isn't available"}
                   </h3>
                 </div>
                 {transformCount > 0 && (
                   <button
+                    type="button"
+                    aria-label={`${isEnabled ? "Pause" : "Resume"} rules for ${currentDomain}`}
+                    aria-pressed={isEnabled}
                     onClick={toggleEngine}
-                    className={`px-3 py-1.5 text-[11px] font-mono font-bold flex items-center gap-1.5 rounded-full transition-all border ${
-                      isEnabled 
-                        ? "border-red-500/30 bg-red-500/10 text-red-500 hover:bg-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.2)]" 
-                        : "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.2)]"
+                    className={`popup-interactive px-3 py-1.5 text-[11px] font-mono font-bold flex items-center gap-1.5 rounded-full transition-all border ${
+                      isEnabled
+                        ? "border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.2)]"
+                        : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.2)]"
                     }`}
                   >
                     {isEnabled ? (
                       <>
-                        <Square className="w-3 h-3 fill-current" /> SUSPEND
+                        <Square className="w-3 h-3 fill-current" /> Pause rules
                       </>
                     ) : (
                       <>
-                        <Play className="w-3 h-3 fill-current" /> ENGAGE
+                        <Play className="w-3 h-3 fill-current" /> Turn rules on
                       </>
                     )}
                   </button>
                 )}
               </div>
 
-              <div className="pt-4 border-t border-[#1a1a1a] flex justify-between items-center text-xs font-mono">
-                <span className="text-text-secondary uppercase text-[10px]">Active Operations</span>
+              <div className="pt-4 border-t border-surface-border flex justify-between items-center text-xs font-mono">
+                <span className="text-text-secondary uppercase text-[10px]">Saved rules</span>
                 <span className={transformCount > 0 ? "text-emerald-500 font-bold bg-emerald-500/10 px-2.5 py-1 rounded border border-emerald-500/20" : "text-text-tertiary"}>
-                  {transformCount} rules injected
+                  {transformCount} {transformCount === 1 ? "rule" : "rules"}
                 </span>
               </div>
             </div>
 
             {/* Quick Actions / Info */}
             <div className="flex flex-col gap-3 font-mono text-xs mt-4">
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
+              <button
+                type="button"
+                onClick={() => {
                   chrome.storage.local.get(["backendUrl"], (res) => {
                     const base = res.backendUrl || "http://localhost:3000";
                     chrome.tabs.create({ url: `${base}/dashboard` });
                   });
                 }}
-                className="flex justify-between items-center p-3.5 border border-[#222] rounded-lg hover:border-emerald-500/50 text-text-secondary hover:text-emerald-500 transition-all bg-[#0a0a0a] hover:bg-[#0c160e] group"
+                className="popup-interactive flex w-full justify-between items-center p-3.5 border border-surface-border rounded-lg hover:border-emerald-500/50 text-text-secondary hover:text-emerald-500 transition-all bg-surface hover:bg-surface-hover group"
               >
-                <span className="font-bold tracking-wide">Access Command Center</span>
+                <span className="font-bold tracking-wide">Open dashboard</span>
                 <ExternalLink className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
-              </a>
+              </button>
             </div>
 
             {/* Disconnect action */}
-            <div className="mt-auto pt-5 border-t border-[#1a1a1a] flex justify-between items-center text-[10px] font-mono text-text-tertiary">
-              <span className="flex items-center gap-1.5"><ShieldCheck className="w-3 h-3 text-emerald-500/70" /> Secured: {tokenHash.slice(0, 8)}</span>
-              <button onClick={handleDisconnect} className="text-red-500/60 hover:text-red-500 transition-colors hover:underline underline-offset-2">
-                Revoke Session
+            <div className="mt-auto pt-5 border-t border-surface-border flex justify-between items-center text-[10px] font-mono text-text-tertiary">
+              <span className="flex items-center gap-1.5"><ShieldCheck className="w-3 h-3 text-emerald-500/70" /> Connected · {tokenHash.slice(0, 8)}</span>
+              <button onClick={handleDisconnect} className="text-red-300/70 hover:text-red-300 transition-colors hover:underline underline-offset-2">
+                Disconnect
               </button>
             </div>
           </div>
+        )}
+        {connectionMessage && (
+          <p
+            role={connectionMessage.error ? "alert" : "status"}
+            aria-live={connectionMessage.error ? "assertive" : "polite"}
+            className={`mt-4 text-xs leading-relaxed ${connectionMessage.error ? "text-red-300" : "text-emerald-300"}`}
+          >
+            {connectionMessage.text}
+          </p>
         )}
       </div>
     </div>
